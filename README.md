@@ -161,7 +161,6 @@ CODE-SCOPE/
 
 **Syed Muhammad Saim**
 * **GitHub:** [@syedmuhammadsaim](https://github.com/syedmuhammadsaim)
-* **LinkedIn:** [syed-muhammad-saim](https://linkedin.com/in/syed-muhammad-saim-a9ab47439)
 * **Email:** syedmuhammadsaim.contact@gmail.com
 * **Repository:** [syedmuhammadsaim/CODE-SCOPE](https://github.com/syedmuhammadsaim/CODE-SCOPE)
 * **Status:** Active Open-Source Project Intelligence Platform
