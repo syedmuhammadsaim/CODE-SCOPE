@@ -157,25 +157,22 @@ CODE-SCOPE/
 <a id="author"></a>
 ## 👨‍💻 Author
 
-**Syed Muhammad Saim**  
-*Full Stack Developer · Enterprise Software Architect · AI Systems Engineer*
+<br />
 
-<p align="left">
-  <a href="https://github.com/syedmuhammadsaim">
-    <img src="https://img.shields.io/badge/GitHub-syedmuhammadsaim-1C1917?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
-  </a>
-  &nbsp;
-  <a href="https://linkedin.com/in/syed-muhammad-saim-a9ab47439" target="_blank">
-    <img src="https://img.shields.io/badge/LinkedIn-Connect-0077B5?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" />
-  </a>
-  &nbsp;
-  <a href="mailto:syedmuhammadsaim.contact@gmail.com">
-    <img src="https://img.shields.io/badge/Email-Contact-9A3412?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" />
-  </a>
-</p>
+**Syed Muhammad Saim**
+* **GitHub:** [@syedmuhammadsaim](https://github.com/syedmuhammadsaim)
+* **LinkedIn:** [syed-muhammad-saim](https://linkedin.com/in/syed-muhammad-saim-a9ab47439)
+* **Email:** syedmuhammadsaim.contact@gmail.com
+* **Repository:** [syedmuhammadsaim/CODE-SCOPE](https://github.com/syedmuhammadsaim/CODE-SCOPE)
+* **Status:** Active Open-Source Project Intelligence Platform
+* **Contributions:** Open to Pull Requests, Code Reviews & Community Discussions
+
+<br />
 
 ---
 
+<br />
+
 <div align="center">
-  <i>Engineered for instant, transparent codebase intelligence.</i>
+  <sub>Built with ❤️ for instant, transparent codebase intelligence, architecture discovery, and engineering quality.</sub>
 </div>
