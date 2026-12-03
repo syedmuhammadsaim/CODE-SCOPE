@@ -283,7 +283,7 @@
         <div class="spinner"></div>
         <div>
           <strong id="loadingTitle">Scanning project...</strong>
-          <div style="font-size:13px; color:var(--muted);">Analyzing folders, files, lines of code, dependencies, APIs &amp; AI patterns</div>
+          <div style="font-size:13px; color:var(--muted);" id="loadingSub">Analyzing folders, files, lines of code, dependencies, APIs &amp; AI patterns</div>
         </div>
       </div>
 
@@ -449,6 +449,21 @@
 
     let lastReport = null;
     let langChartInstance = null;
+    let loadingTimer = null;
+
+    function startLoadingTimer(baseText) {
+      let sec = 0;
+      const sub = document.getElementById('loadingSub');
+      sub.textContent = `${baseText} (0s — large repos like 100MB+ may take 30–90s)`;
+      clearInterval(loadingTimer);
+      loadingTimer = setInterval(() => {
+        sec += 1;
+        sub.textContent = `${baseText} (${sec}s — please wait, large repos may take 30–90s)`;
+      }, 1000);
+    }
+    function stopLoadingTimer() {
+      clearInterval(loadingTimer);
+    }
 
     tabZip.addEventListener('click', () => {
       tabZip.classList.add('active'); tabGh.classList.remove('active');
@@ -480,6 +495,7 @@
       if (!url) return;
       loadingBar.classList.add('active');
       document.getElementById('loadingTitle').textContent = `Cloning & analyzing ${url}...`;
+      startLoadingTimer('Downloading & scanning repository');
       try {
         const res = await fetch('/api/analyze-github', {
           method: 'POST',
@@ -493,6 +509,7 @@
       } catch (err) {
         showError(err.message);
       } finally {
+        stopLoadingTimer();
         loadingBar.classList.remove('active');
       }
     });
@@ -527,6 +544,7 @@
       }
       loadingBar.classList.add('active');
       document.getElementById('loadingTitle').textContent = `Scanning ${file.name}...`;
+      startLoadingTimer('Extracting & scanning archive');
       const formData = new FormData();
       formData.append('file', file);
       try {
@@ -538,6 +556,7 @@
       } catch (err) {
         showError(err.message);
       } finally {
+        stopLoadingTimer();
         loadingBar.classList.remove('active');
       }
     }

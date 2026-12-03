@@ -87,14 +87,14 @@ async def analyze_github(payload: GitHubScanRequest) -> JSONResponse:
     owner, repo_name = match.group(1), match.group(2)
     clone_url = f"https://github.com/{owner}/{repo_name}.git"
 
-    with tempfile.TemporaryDirectory(prefix="codescope_gh_") as tmp_dir:
+    with tempfile.TemporaryDirectory(prefix="codescope_gh_", ignore_cleanup_errors=True) as tmp_dir:
         target_dir = Path(tmp_dir) / repo_name
         try:
             proc = subprocess.run(
-                ["git", "clone", "--depth", "1", clone_url, str(target_dir)],
+                ["git", "clone", "--depth", "1", "--single-branch", clone_url, str(target_dir)],
                 capture_output=True,
                 text=True,
-                timeout=60,
+                timeout=240,
             )
         except subprocess.TimeoutExpired as exc:
             raise HTTPException(status_code=504, detail="Cloning the GitHub repository timed out.") from exc
