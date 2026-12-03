@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: code-scope
+    runtime: docker
+    plan: free
+    autoDeploy: true
