@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeScope — All-in-One Project Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-subtle: #F5F5F4;
+      --border: #E7E5E4;
+      --text: #1C1917;
+      --muted: #57534E;
+      --accent: #9A3412;
+      --accent-hover: #7C2D12;
+      --accent-soft: #FFEDD5;
+      --success: #15803D;
+      --success-bg: #DCFCE7;
+      --warning: #B45309;
+      --warning-bg: #FEF3C7;
+      --danger: #B91C1C;
+      --danger-bg: #FEE2E2;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(28, 25, 23, 0.06), 0 1px 2px rgba(28, 25, 23, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 28px 20px 64px; }
+
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px; padding-bottom: 22px;
+      border-bottom: 1px solid var(--border); margin-bottom: 26px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: var(--text); color: #FAF9F6;
+      display: grid; place-items: center;
+      font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 16px;
+    }
+    .brand h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { font-size: 13px; color: var(--muted); }
+
+    .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 15px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); transition: all 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-subtle); }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    .tabs {
+      display: inline-flex; background: var(--surface-subtle);
+      padding: 4px; border-radius: 10px; border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 8px 16px; border: none; background: transparent;
+      font-size: 13px; font-weight: 600; color: var(--muted);
+      border-radius: 7px; cursor: pointer; transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--surface); color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    .dropzone {
+      background: var(--surface); border: 2px dashed #D6D3D1;
+      border-radius: var(--radius); padding: 42px 24px;
+      text-align: center; cursor: pointer; transition: all 0.2s ease; box-shadow: var(--shadow);
+    }
+    .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); }
+    .dropzone-icon {
+      width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 12px;
+      background: var(--surface-subtle); display: grid; place-items: center; font-size: 24px;
+    }
+    .dropzone h2 { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+    .dropzone p { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+    .dropzone small { display: block; margin-top: 12px; font-size: 12px; color: var(--muted); }
+
+    .gh-box {
+      display: none; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 32px 24px; box-shadow: var(--shadow);
+    }
+    .gh-box.active { display: block; }
+    .gh-form { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    .gh-input {
+      flex: 1; min-width: 240px; padding: 11px 14px;
+      border: 1px solid var(--border); border-radius: 8px;
+      font-size: 14px; font-family: 'JetBrains Mono', monospace;
+      background: var(--bg); color: var(--text);
+    }
+    .gh-input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+
+    .loading-bar {
+      display: none; margin-top: 20px; padding: 18px 20px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); align-items: center; gap: 14px;
+    }
+    .loading-bar.active { display: flex; }
+    .spinner {
+      width: 22px; height: 22px; border: 3px solid var(--border);
+      border-top-color: var(--accent); border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-box {
+      display: none; margin-top: 16px; padding: 14px 18px; border-radius: 10px;
+      background: var(--danger-bg); color: var(--danger); font-size: 14px; font-weight: 500;
+    }
+    .error-box.active { display: block; }
+
+    #results { display: none; margin-top: 24px; }
+    #results.active { display: block; }
+
+    .project-banner {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+    }
+    .project-banner h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .project-meta { font-size: 13px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+    .banner-badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px;
+    }
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .kpi-grid .card { margin-bottom: 0; }
+
+    .kpi-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .kpi-value { font-size: 26px; font-weight: 700; margin: 6px 0 4px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 12.5px; color: var(--muted); }
+
+    .two-col {
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 20px; margin-bottom: 20px;
+    }
+    .two-col .card { margin-bottom: 0; }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+    .card-title {
+      font-size: 15px; font-weight: 700; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 4px 10px;
+      border-radius: 999px; font-size: 12px; font-weight: 600;
+    }
+    .badge-success { background: var(--success-bg); color: var(--success); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-neutral { background: var(--surface-subtle); color: var(--text); border: 1px solid var(--border); }
+
+    .ai-meter {
+      height: 14px; border-radius: 999px; background: var(--success-bg);
+      overflow: hidden; display: flex; margin: 14px 0 10px;
+    }
+    .ai-bar { background: var(--accent); height: 100%; transition: width 0.5s ease; }
+    .ai-legend { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+    .signal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .signal-item {
+      padding: 10px 12px; border-radius: 8px; background: var(--surface-subtle);
+      display: flex; justify-content: space-between; font-size: 13px;
+    }
+    .signal-item strong { font-family: 'JetBrains Mono', monospace; }
+
+    .fw-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .fw-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 8px;
+      background: var(--surface-subtle); border: 1px solid var(--border);
+      font-size: 13px; font-weight: 500;
+    }
+    .fw-cat { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+    .health-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .health-item {
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border);
+      color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase;
+    }
+    td { padding: 9px 8px; border-bottom: 1px solid var(--surface-subtle); }
+    td.mono { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; }
+    .num { text-align: right; font-family: 'JetBrains Mono', monospace; }
+
+    .chart-wrap { max-width: 240px; margin: 0 auto 14px; }
+    .scroll-box { max-height: 280px; overflow-y: auto; }
+
+    .tree-row {
+      display: flex; justify-content: space-between; padding: 7px 10px;
+      border-bottom: 1px solid var(--surface-subtle); font-size: 13px;
+    }
+    .tree-name { font-family: 'JetBrains Mono', monospace; }
+    .tree-meta { color: var(--muted); font-size: 12px; font-family: 'JetBrains Mono', monospace; }
+
+    .secrets-list { margin-top: 10px; max-height: 150px; overflow-y: auto; font-size: 12.5px; font-family: 'JetBrains Mono', monospace; }
+    .secret-row { padding: 6px 10px; background: var(--danger-bg); color: var(--danger); border-radius: 6px; margin-bottom: 6px; }
+
+    @media print {
+      header .header-actions, #uploadSection { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">{ }</div>
+        <div>
+          <h1>CodeScope</h1>
+          <p>All-in-One Project Intelligence — ZIP &amp; GitHub Repo Analyzer</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="printPdfBtn" class="btn" style="display:none;">Save PDF Report</button>
+        <button id="downloadJsonBtn" class="btn" style="display:none;">Export JSON</button>
+        <button id="resetBtn" class="btn btn-primary" style="display:none;">New Scan</button>
+      </div>
+    </header>
+
+    <div id="uploadSection">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabZip">Upload .ZIP Archive</button>
+        <button class="tab-btn" id="tabGh">Scan GitHub URL</button>
+      </div>
+
+      <div id="zipPanel">
+        <div id="dropzone" class="dropzone">
+          <div class="dropzone-icon">📦</div>
+          <h2>Drop your project .zip folder here</h2>
+          <p>Instant All-in-One breakdown: Folders, Files, LOC, Stack, Packages, APIs &amp; AI Detection.</p>
+          <button type="button" class="btn btn-primary" id="browseBtn">Choose .zip File</button>
+          <input type="file" id="fileInput" accept=".zip" hidden />
+          <small>Max 150 MB &bull; Extracted safely in memory/temp &amp; auto-deleted after scan</small>
+        </div>
+      </div>
+
+      <div id="ghPanel" class="gh-box">
+        <h2>Scan any Public GitHub Repository</h2>
+        <p style="font-size:14px; color:var(--muted); margin-top:4px;">Paste a GitHub repository URL and CodeScope will shallow-clone and analyze everything.</p>
+        <form id="ghForm" class="gh-form">
+          <input id="ghUrlInput" class="gh-input" type="text" placeholder="Paste your GitHub repo link (e.g., https://github.com/username/repository)" required />
+          <button type="submit" class="btn btn-primary">Analyze Repository</button>
+        </form>
+      </div>
+
+      <div id="loadingBar" class="loading-bar">
+        <div class="spinner"></div>
+        <div>
+          <strong id="loadingTitle">Scanning project...</strong>
+          <div style="font-size:13px; color:var(--muted);">Analyzing folders, files, lines of code, dependencies, APIs &amp; AI patterns</div>
+        </div>
+      </div>
+
+      <div id="errorBox" class="error-box"></div>
+    </div>
+
+    <div id="results">
+      <div class="project-banner">
+        <div>
+          <h2 id="resProjectName">Project</h2>
+          <div class="project-meta" id="resMeta"></div>
+        </div>
+        <div class="banner-badges">
+          <span id="resTypeBadge" class="badge badge-neutral"></span>
+          <span id="resPrimaryBadge" class="badge badge-neutral"></span>
+          <span id="resGradeBadge" class="badge badge-success"></span>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Total Folders</div>
+          <div class="kpi-value" id="kpiFolders">0</div>
+          <div class="kpi-sub" id="kpiFoldersSub"></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Total Files</div>
+          <div class="kpi-value" id="kpiFiles">0</div>
+          <div class="kpi-sub" id="kpiFilesSub"></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Lines of Code</div>
+          <div class="kpi-value" id="kpiLoc">0</div>
+          <div class="kpi-sub" id="kpiLocSub"></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">AI Likelihood</div>
+          <div class="kpi-value" id="kpiAi">0%</div>
+          <div class="kpi-sub" id="kpiAiSub"></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">API Routes &amp; Models</div>
+          <div class="kpi-value" id="kpiArch">0 / 0</div>
+          <div class="kpi-sub">Detected endpoints &amp; DB models</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Quality Score</div>
+          <div class="kpi-value" id="kpiScore">0 / 100</div>
+          <div class="kpi-sub" id="kpiScoreSub"></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">
+            <span>AI vs Human Authorship Estimate</span>
+            <span id="aiVerdictBadge" class="badge badge-neutral"></span>
+          </div>
+          <div class="ai-meter"><div id="aiBar" class="ai-bar" style="width:0%"></div></div>
+          <div class="ai-legend">
+            <span style="color:var(--accent);" id="aiLegendAi">AI: 0%</span>
+            <span style="color:var(--success);" id="aiLegendHuman">Human: 100%</span>
+          </div>
+          <div id="aiSignals" class="signal-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Project Health &amp; Security</span>
+            <span id="secretsBadge" class="badge badge-success">0 Secrets</span>
+          </div>
+          <div id="healthGrid" class="health-grid"></div>
+          <div id="secretsList" class="secrets-list"></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title"><span>Languages Breakdown</span></div>
+          <div class="scroll-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>Language</th>
+                  <th class="num">Files</th>
+                  <th class="num">Code</th>
+                  <th class="num">Comments</th>
+                  <th class="num">Share</th>
+                </tr>
+              </thead>
+              <tbody id="langTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Tech Stack &amp; Frameworks</span></div>
+          <div class="chart-wrap"><canvas id="langChart"></canvas></div>
+          <div id="fwList" class="fw-list"></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">
+            <span>Top-Level Folder Explorer</span>
+            <span class="badge badge-neutral" id="treeCountBadge">0 items</span>
+          </div>
+          <div id="folderTree" class="scroll-box"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Installed Packages &amp; Dependencies</span>
+            <span class="badge badge-neutral" id="depsCountBadge">0</span>
+          </div>
+          <div class="scroll-box">
+            <table>
+              <thead>
+                <tr><th>Package</th><th>Version</th><th>Source</th></tr>
+              </thead>
+              <tbody id="depsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Largest Source Files</span></div>
+        <table>
+          <thead>
+            <tr>
+              <th>File Path</th>
+              <th>Language</th>
+              <th class="num">Code Lines</th>
+              <th class="num">Size</th>
+            </tr>
+          </thead>
+          <tbody id="filesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tabZip = document.getElementById('tabZip');
+    const tabGh = document.getElementById('tabGh');
+    const zipPanel = document.getElementById('zipPanel');
+    const ghPanel = document.getElementById('ghPanel');
+    const ghForm = document.getElementById('ghForm');
+    const ghUrlInput = document.getElementById('ghUrlInput');
+
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const browseBtn = document.getElementById('browseBtn');
+    const loadingBar = document.getElementById('loadingBar');
+    const errorBox = document.getElementById('errorBox');
+    const results = document.getElementById('results');
+    const uploadSection = document.getElementById('uploadSection');
+    const resetBtn = document.getElementById('resetBtn');
+    const downloadJsonBtn = document.getElementById('downloadJsonBtn');
+    const printPdfBtn = document.getElementById('printPdfBtn');
+
+    let lastReport = null;
+    let langChartInstance = null;
+
+    tabZip.addEventListener('click', () => {
+      tabZip.classList.add('active'); tabGh.classList.remove('active');
+      zipPanel.style.display = 'block'; ghPanel.classList.remove('active');
+      errorBox.classList.remove('active');
+    });
+    tabGh.addEventListener('click', () => {
+      tabGh.classList.add('active'); tabZip.classList.remove('active');
+      zipPanel.style.display = 'none'; ghPanel.classList.add('active');
+      errorBox.classList.remove('active');
+    });
+
+    browseBtn.addEventListener('click', (e) => { e.stopPropagation(); fileInput.click(); });
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault(); dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) handleZipFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length) handleZipFile(fileInput.files[0]);
+    });
+
+    ghForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.classList.remove('active');
+      const url = ghUrlInput.value.trim();
+      if (!url) return;
+      loadingBar.classList.add('active');
+      document.getElementById('loadingTitle').textContent = `Cloning & analyzing ${url}...`;
+      try {
+        const res = await fetch('/api/analyze-github', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'GitHub scan failed.');
+        lastReport = data;
+        renderReport(data);
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        loadingBar.classList.remove('active');
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      results.classList.remove('active');
+      uploadSection.style.display = 'block';
+      resetBtn.style.display = 'none';
+      downloadJsonBtn.style.display = 'none';
+      printPdfBtn.style.display = 'none';
+      fileInput.value = '';
+      errorBox.classList.remove('active');
+    });
+
+    printPdfBtn.addEventListener('click', () => window.print());
+    downloadJsonBtn.addEventListener('click', () => {
+      if (!lastReport) return;
+      const blob = new Blob([JSON.stringify(lastReport, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${lastReport.project_name || 'project'}_codescope_report.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    async function handleZipFile(file) {
+      errorBox.classList.remove('active');
+      if (!file.name.toLowerCase().endsWith('.zip')) {
+        showError('Please upload a .zip archive.');
+        return;
+      }
+      loadingBar.classList.add('active');
+      document.getElementById('loadingTitle').textContent = `Scanning ${file.name}...`;
+      const formData = new FormData();
+      formData.append('file', file);
+      try {
+        const res = await fetch('/api/analyze', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Analysis failed.');
+        lastReport = data;
+        renderReport(data);
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        loadingBar.classList.remove('active');
+      }
+    }
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.add('active');
+    }
+    function fmt(n) { return Number(n || 0).toLocaleString(); }
+
+    function renderReport(data) {
+      const s = data.summary;
+      const ai = data.ai_analysis;
+      const h = data.health;
+      const q = data.quality || { score: 0, grade: '-' };
+
+      uploadSection.style.display = 'none';
+      results.classList.add('active');
+      resetBtn.style.display = 'inline-flex';
+      downloadJsonBtn.style.display = 'inline-flex';
+      printPdfBtn.style.display = 'inline-flex';
+
+      document.getElementById('resProjectName').textContent = data.project_name;
+      document.getElementById('resMeta').textContent = `${data.source_type || 'Archive'} • ${s.total_size_mb} MB • ${fmt(s.total_lines)} total lines • ${s.duplicate_files} duplicate file(s)`;
+      document.getElementById('resTypeBadge').textContent = data.project_type || 'Project';
+      document.getElementById('resPrimaryBadge').textContent = `Primary: ${s.primary_language}`;
+      document.getElementById('resGradeBadge').textContent = `Grade ${q.grade} (${q.score}/100)`;
+
+      document.getElementById('kpiFolders').textContent = fmt(s.total_folders);
+      document.getElementById('kpiFoldersSub').textContent = `${fmt(s.ignored_folders)} vendor/build skipped`;
+      document.getElementById('kpiFiles').textContent = fmt(s.total_files);
+      document.getElementById('kpiFilesSub').textContent = `${fmt(s.code_files)} source code files`;
+      document.getElementById('kpiLoc').textContent = fmt(s.code_lines);
+      document.getElementById('kpiLocSub').textContent = `${fmt(s.comment_lines)} comments • ${fmt(s.blank_lines)} blanks`;
+      document.getElementById('kpiAi').textContent = `${ai.ai_percent}%`;
+      document.getElementById('kpiAiSub').textContent = `Confidence: ${ai.confidence}`;
+      document.getElementById('kpiArch').textContent = `${fmt(s.api_endpoints)} / ${fmt(s.db_models)}`;
+      document.getElementById('kpiScore').textContent = `${q.score} / 100`;
+      document.getElementById('kpiScoreSub').textContent = `Overall Grade: ${q.grade}`;
+
+      document.getElementById('aiBar').style.width = `${ai.ai_percent}%`;
+      document.getElementById('aiLegendAi').textContent = `AI-Pattern: ${ai.ai_percent}%`;
+      document.getElementById('aiLegendHuman').textContent = `Human-Pattern: ${ai.human_percent}%`;
+
+      const aiBadge = document.getElementById('aiVerdictBadge');
+      aiBadge.textContent = ai.verdict;
+      aiBadge.className = `badge ${ai.ai_percent >= 60 ? 'badge-warning' : 'badge-success'}`;
+
+      document.getElementById('aiSignals').innerHTML = (ai.signals || []).map(sig => `
+        <div class="signal-item"><span>${sig.label}</span><strong>${sig.value}</strong></div>
+      `).join('');
+
+      const healthItems = [
+        ['README.md', h.has_readme], ['License File', h.has_license],
+        ['Automated Tests', h.has_tests], ['CI/CD Workflows', h.has_ci],
+      ];
+      document.getElementById('healthGrid').innerHTML = healthItems.map(([label, ok]) => `
+        <div class="health-item">
+          <span>${label}</span>
+          <span class="badge ${ok ? 'badge-success' : 'badge-neutral'}">${ok ? 'Detected' : 'Missing'}</span>
+        </div>
+      `).join('');
+
+      const secretsBadge = document.getElementById('secretsBadge');
+      secretsBadge.textContent = `${h.secrets_count} Secret(s)`;
+      secretsBadge.className = `badge ${h.secrets_count > 0 ? 'badge-danger' : 'badge-success'}`;
+      document.getElementById('secretsList').innerHTML = (h.secrets || []).map(sec => `
+        <div class="secret-row">${sec.type} — ${sec.file}</div>
+      `).join('');
+
+      document.getElementById('langTableBody').innerHTML = (data.languages || []).map(l => `
+        <tr>
+          <td><strong>${l.language}</strong></td>
+          <td class="num">${fmt(l.files)}</td>
+          <td class="num">${fmt(l.code_lines)}</td>
+          <td class="num">${fmt(l.comment_lines)}</td>
+          <td class="num">${l.is_code ? l.percent + '%' : '—'}</td>
+        </tr>
+      `).join('');
+
+      const fwEl = document.getElementById('fwList');
+      fwEl.innerHTML = (data.frameworks && data.frameworks.length)
+        ? data.frameworks.map(fw => `<span class="fw-chip">${fw.name} <span class="fw-cat">${fw.category}</span></span>`).join('')
+        : '<span style="font-size:13px;color:var(--muted);">No manifest frameworks detected.</span>';
+
+      // Folder Tree
+      const tree = data.folder_tree || [];
+      document.getElementById('treeCountBadge').textContent = `${tree.length} items`;
+      document.getElementById('folderTree').innerHTML = tree.map(item => `
+        <div class="tree-row">
+          <span class="tree-name">${item.type === 'folder' ? '📁 ' : '📄 '}${item.name}</span>
+          <span class="tree-meta">${item.type === 'folder' ? `${item.files} files, ${item.subfolders} dirs` : `${item.size_kb} KB`}</span>
+        </div>
+      `).join('') || '<span style="font-size:13px;color:var(--muted);">Empty directory</span>';
+
+      // Dependencies
+      const deps = data.dependencies || [];
+      document.getElementById('depsCountBadge').textContent = `${deps.length}`;
+      document.getElementById('depsTableBody').innerHTML = deps.length
+        ? deps.map(d => `<tr><td class="mono">${d.name}</td><td class="mono">${d.version}</td><td><span class="badge badge-neutral">${d.source}</span></td></tr>`).join('')
+        : '<tr><td colspan="3" style="color:var(--muted);">No package manifests found.</td></tr>';
+
+      document.getElementById('filesTableBody').innerHTML = (data.largest_files || []).map(f => `
+        <tr>
+          <td class="mono">${f.path}</td>
+          <td>${f.language}</td>
+          <td class="num">${fmt(f.code_lines)}</td>
+          <td class="num">${f.size_kb} KB</td>
+        </tr>
+      `).join('');
+
+      const codeLangs = (data.languages || []).filter(l => l.is_code && l.code_lines > 0).slice(0, 6);
+      if (langChartInstance) langChartInstance.destroy();
+      langChartInstance = new Chart(document.getElementById('langChart'), {
+        type: 'doughnut',
+        data: {
+          labels: codeLangs.map(l => l.language),
+          datasets: [{
+            data: codeLangs.map(l => l.code_lines),
+            backgroundColor: ['#9A3412', '#1C1917', '#15803D', '#B45309', '#57534E', '#A8A29E'],
+            borderWidth: 2, borderColor: '#FFFFFF'
+          }]
+        },
+        options: {
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+          cutout: '62%'
+        }
+      });
+    }
+  </script>
+</body>
+</html>
