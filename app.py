@@ -12,7 +12,7 @@ import zipfile
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
@@ -37,7 +37,23 @@ class GitHubScanRequest(BaseModel):
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request) -> HTMLResponse:
     """Render the All-in-One project intelligence dashboard."""
-    return TEMPLATES.TemplateResponse(request, "index.html")
+    base_url = str(request.base_url).rstrip("/")
+    return TEMPLATES.TemplateResponse(request, "index.html", {"base_url": base_url})
+
+
+@app.get("/robots.txt", include_in_schema=False)
+async def robots_txt() -> FileResponse:
+    return FileResponse(BASE_DIR / "static" / "robots.txt", media_type="text/plain")
+
+
+@app.get("/sitemap.xml", include_in_schema=False)
+async def sitemap_xml() -> FileResponse:
+    return FileResponse(BASE_DIR / "static" / "sitemap.xml", media_type="application/xml")
+
+
+@app.get("/llms.txt", include_in_schema=False)
+async def llms_txt() -> FileResponse:
+    return FileResponse(BASE_DIR / "static" / "llms.txt", media_type="text/plain")
 
 
 @app.post("/api/analyze")

@@ -1,0 +1,15 @@
+# CODE-SCOPE — All-in-One Project Intelligence
+
+> Instant Static Analysis, Architecture Discovery, Tech Stack Profiling, Security Scanning & AI-Code Detection Web Application built with Python, FastAPI, Uvicorn, and Chart.js.
+
+## Key Information
+- Author: Syed Muhammad Saim (https://github.com/syedmuhammadsaim)
+- Repository: https://github.com/syedmuhammadsaim/CODE-SCOPE
+- Primary Technologies: Python 3.12, FastAPI, Uvicorn, Jinja2, Chart.js, Git
+
+## Core Capabilities
+- Dual Input Modes: Drag-and-drop .zip archive upload (up to 150 MB) or public GitHub repository URL scanning.
+- Structure & LOC Metrics: Folder counts, file counts, code lines, comments, and blank lines across 35+ languages.
+- Tech Stack & Dependencies: Framework detection and package extraction from package.json, requirements.txt, and .csproj.
+- AI vs Human Authorship Estimator: Structural uniformity, duplication, comment density, and naming consistency heuristics.
+- Security & Health Audit: Exposed API key/secret scanning, README/License/Tests/CI checks, Quality Score (0-100), PDF & JSON export.

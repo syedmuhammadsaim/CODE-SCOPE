@@ -3,8 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CODE-SCOPE — All-in-One Project Intelligence</title>
+  <title>CODE-SCOPE — All-in-One ZIP &amp; GitHub Project Intelligence Analyzer</title>
+  <meta name="description" content="CODE-SCOPE is a free All-in-One Project Intelligence tool. Upload any .zip archive or paste any GitHub URL to inspect folders, files, lines of code (LOC), frameworks, dependencies, APIs, security secrets, and AI-vs-human code likelihood." />
+  <meta name="keywords" content="code-scope, zip project analyzer, github repo analyzer, lines of code counter, ai code detector, tech stack detector, static code analysis, security secret scanner, syed muhammad saim" />
+  <meta name="author" content="Syed Muhammad Saim" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#9A3412" />
+  <link rel="canonical" href="{{ base_url }}/" />
+  <link rel="alternate" type="text/markdown" title="LLM Context" href="/llms.txt" />
   <link rel="icon" type="image/svg+xml" href="/static/logo.svg" />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="CODE-SCOPE — All-in-One Project Intelligence" />
+  <meta property="og:description" content="Scan any .zip project folder or public GitHub repository for folders, files, LOC, tech stack, dependencies, security secrets, and AI-code detection." />
+  <meta property="og:url" content="{{ base_url }}/" />
+  <meta property="og:site_name" content="CODE-SCOPE" />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="CODE-SCOPE — All-in-One Project Intelligence" />
+  <meta name="twitter:description" content="Instant ZIP & GitHub repository analyzer: LOC, languages, frameworks, security scan & AI-code estimation." />
+
+  <!-- Schema.org Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "CODE-SCOPE",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web",
+    "description": "All-in-One static code analysis, tech stack profiler, security secret scanner, and AI-code estimator for ZIP archives and GitHub repositories.",
+    "url": "{{ base_url }}/",
+    "author": {
+      "@type": "Person",
+      "name": "Syed Muhammad Saim",
+      "url": "https://github.com/syedmuhammadsaim"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -207,27 +249,52 @@
       display: flex; justify-content: space-between; align-items: center; font-size: 13px;
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 420px; }
     th {
       text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border);
       color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase;
     }
-    td { padding: 9px 8px; border-bottom: 1px solid var(--surface-subtle); }
+    td { padding: 9px 8px; border-bottom: 1px solid var(--surface-subtle); word-break: break-word; }
     td.mono { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; }
-    .num { text-align: right; font-family: 'JetBrains Mono', monospace; }
+    .num { text-align: right; font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
 
     .chart-wrap { max-width: 240px; margin: 0 auto 14px; }
-    .scroll-box { max-height: 280px; overflow-y: auto; }
+    .scroll-box { max-height: 280px; overflow-y: auto; overflow-x: auto; }
 
     .tree-row {
-      display: flex; justify-content: space-between; padding: 7px 10px;
+      display: flex; justify-content: space-between; gap: 8px; padding: 7px 10px;
       border-bottom: 1px solid var(--surface-subtle); font-size: 13px;
     }
-    .tree-name { font-family: 'JetBrains Mono', monospace; }
-    .tree-meta { color: var(--muted); font-size: 12px; font-family: 'JetBrains Mono', monospace; }
+    .tree-name { font-family: 'JetBrains Mono', monospace; word-break: break-word; }
+    .tree-meta { color: var(--muted); font-size: 12px; font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
 
     .secrets-list { margin-top: 10px; max-height: 150px; overflow-y: auto; font-size: 12.5px; font-family: 'JetBrains Mono', monospace; }
-    .secret-row { padding: 6px 10px; background: var(--danger-bg); color: var(--danger); border-radius: 6px; margin-bottom: 6px; }
+    .secret-row { padding: 6px 10px; background: var(--danger-bg); color: var(--danger); border-radius: 6px; margin-bottom: 6px; word-break: break-word; }
+
+    footer {
+      margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      font-size: 12.5px; color: var(--muted);
+    }
+    footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+    @media (max-width: 640px) {
+      .container { padding: 18px 14px 48px; }
+      header { padding-bottom: 16px; margin-bottom: 20px; }
+      .header-actions { width: 100%; }
+      .header-actions .btn { flex: 1; justify-content: center; }
+      .tabs { display: flex; width: 100%; }
+      .tab-btn { flex: 1; text-align: center; padding: 9px 10px; }
+      .dropzone { padding: 28px 16px; }
+      .gh-box { padding: 22px 16px; }
+      .gh-form { flex-direction: column; }
+      .gh-input { width: 100%; min-width: 0; }
+      .gh-form .btn { width: 100%; justify-content: center; }
+      .signal-grid, .health-grid { grid-template-columns: 1fr; }
+      .kpi-value { font-size: 22px; }
+      .project-banner h2 { font-size: 19px; }
+    }
 
     @media print {
       header .header-actions, #uploadSection { display: none !important; }
@@ -413,19 +480,26 @@
 
       <div class="card">
         <div class="card-title"><span>Largest Source Files</span></div>
-        <table>
-          <thead>
-            <tr>
-              <th>File Path</th>
-              <th>Language</th>
-              <th class="num">Code Lines</th>
-              <th class="num">Size</th>
-            </tr>
-          </thead>
-          <tbody id="filesTableBody"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>File Path</th>
+                <th>Language</th>
+                <th class="num">Code Lines</th>
+                <th class="num">Size</th>
+              </tr>
+            </thead>
+            <tbody id="filesTableBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
+
+    <footer>
+      <span>CODE-SCOPE v2.0 &bull; All-in-One Static Code &amp; AI-Pattern Analyzer</span>
+      <span>Built by <a href="https://github.com/syedmuhammadsaim" target="_blank" rel="noopener">Syed Muhammad Saim</a></span>
+    </footer>
   </div>
 
   <script>
