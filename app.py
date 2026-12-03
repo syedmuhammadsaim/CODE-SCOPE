@@ -13,6 +13,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 
@@ -25,7 +26,8 @@ GITHUB_URL_RE = re.compile(
     r"^(?:https?://)?(?:www\.)?github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?(?:/(?:tree|blob|releases|issues|pulls).*)?/?$"
 )
 
-app = FastAPI(title="CodeScope — All-in-One Project Intelligence", version="2.0.0")
+app = FastAPI(title="CODE-SCOPE — All-in-One Project Intelligence", version="2.0.0")
+app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
 
 class GitHubScanRequest(BaseModel):
