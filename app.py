@@ -5,13 +5,17 @@ Supports both ZIP archive upload and direct public GitHub repository URL scannin
 
 from __future__ import annotations
 
+import io
 import re
-import subprocess
+import shutil
+import tarfile
 import tempfile
+import urllib.request
 import zipfile
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -91,7 +95,7 @@ async def analyze_zip(file: UploadFile = File(...)) -> JSONResponse:
 
 @app.post("/api/analyze-github")
 async def analyze_github(payload: GitHubScanRequest) -> JSONResponse:
-    """Shallow-clone a public GitHub repository into a temp folder and return full metrics."""
+    """Download a public GitHub repository tarball and return full metrics."""
     repo_url = payload.url.strip().split("?", 1)[0].split("#", 1)[0].rstrip("/")
     match = GITHUB_URL_RE.match(repo_url)
     if not match:
@@ -101,27 +105,44 @@ async def analyze_github(payload: GitHubScanRequest) -> JSONResponse:
         )
 
     owner, repo_name = match.group(1), match.group(2)
-    clone_url = f"https://github.com/{owner}/{repo_name}.git"
+
+    async def _download_tarball(branch: str) -> bytes:
+        url = f"https://codeload.github.com/{owner}/{repo_name}/tar.gz/refs/heads/{branch}"
+
+        def _fetch() -> bytes:
+            req = urllib.request.Request(url, headers={"User-Agent": "CODE-SCOPE"})
+            with urllib.request.urlopen(req, timeout=180) as resp:
+                return resp.read()
+
+        return await run_in_threadpool(_fetch)
+
+    tarball_bytes = None
+    download_error = None
+    for branch in ("main", "master"):
+        try:
+            tarball_bytes = await _download_tarball(branch)
+            break
+        except Exception as exc:
+            download_error = exc
+
+    if tarball_bytes is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Could not download the repository archive. Please verify the repo is public and the URL is correct. (Download failed: {err})".format(err=download_error),
+        )
 
     with tempfile.TemporaryDirectory(prefix="codescope_gh_", ignore_cleanup_errors=True) as tmp_dir:
         target_dir = Path(tmp_dir) / repo_name
-        try:
-            proc = subprocess.run(
-                ["git", "clone", "--depth", "1", "--single-branch", clone_url, str(target_dir)],
-                capture_output=True,
-                text=True,
-                timeout=240,
-            )
-        except subprocess.TimeoutExpired as exc:
-            raise HTTPException(status_code=504, detail="Cloning the GitHub repository timed out.") from exc
-        except FileNotFoundError as exc:
-            raise HTTPException(status_code=500, detail="Git is not installed on the server.") from exc
+        target_dir.mkdir(parents=True, exist_ok=True)
 
-        if proc.returncode != 0:
-            raise HTTPException(
-                status_code=400,
-                detail="Could not clone repository. Ensure it is public and the URL is spelled correctly.",
-            )
+        with tarfile.open(fileobj=io.BytesIO(tarball_bytes), mode="r:gz") as tar:
+            tar.extractall(path=tmp_dir, filter="data")
+
+        top_level = next(p for p in Path(tmp_dir).iterdir() if p.is_dir())
+        for item in top_level.iterdir():
+            dest = target_dir / item.name
+            if not dest.exists():
+                shutil.move(str(item), str(dest))
 
         result = analyze_directory(target_dir, repo_name, source_type="GitHub Repository")
         return JSONResponse(content=result)
