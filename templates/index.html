@@ -79,17 +79,13 @@
       color: var(--text);
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
     }
 
     .container {
-      width: 100%;
       max-width: 1200px;
       margin: 0 auto;
-      padding: 28px 20px 32px;
-      flex: 1;
+      padding: 28px 20px 22px;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
@@ -184,7 +180,7 @@
     }
     .error-box.active { display: block; }
 
-    #results { display: none; margin-top: 24px; }
+    #results { display: none; margin-top: 24px; margin-bottom: 32px; }
     #results.active { display: block; }
 
     .project-banner {
@@ -284,16 +280,14 @@
     .secret-row { padding: 6px 10px; background: var(--danger-bg); color: var(--danger); border-radius: 6px; margin-bottom: 6px; word-break: break-word; }
 
     footer {
-      margin-top: auto;
-      padding: 12px 0 8px;
-      border-top: 1px solid var(--border);
+      margin-top: auto; padding-top: 20px; border-top: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
       font-size: 12.5px; color: var(--muted);
     }
     footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
 
     @media (max-width: 640px) {
-      .container { padding: 18px 14px 48px; }
+      .container { padding: 18px 14px 20px; }
       header { padding-bottom: 16px; margin-bottom: 20px; }
       .header-actions { width: 100%; }
       .header-actions .btn { flex: 1; justify-content: center; }
@@ -307,7 +301,6 @@
       .signal-grid, .health-grid { grid-template-columns: 1fr; }
       .kpi-value { font-size: 22px; }
       .project-banner h2 { font-size: 19px; }
-      footer { flex-direction: column; text-align: center; }
     }
 
     @media print {
@@ -356,7 +349,7 @@
         <p style="font-size:14px; color:var(--muted); margin-top:4px;">Paste a GitHub repository URL and CodeScope will shallow-clone and analyze everything.</p>
         <form id="ghForm" class="gh-form">
           <input id="ghUrlInput" class="gh-input" type="text" placeholder="Paste your GitHub repo link (e.g., https://github.com/username/repository)" required />
-          <button type="submit" class="btn btn-primary" id="ghScanBtn">Analyze Repository</button>
+          <button type="submit" class="btn btn-primary">Analyze Repository</button>
         </form>
       </div>
 
@@ -584,9 +577,6 @@
       errorBox.classList.remove('active');
       const url = ghUrlInput.value.trim();
       if (!url) return;
-      if (loadingBar.classList.contains('active')) return; // Prevent double scan
-      const scanBtn = document.getElementById('ghScanBtn');
-      scanBtn.disabled = true;
       loadingBar.classList.add('active');
       document.getElementById('loadingTitle').textContent = `Cloning & analyzing ${url}...`;
       startLoadingTimer('Downloading & scanning repository');
@@ -605,7 +595,6 @@
       } finally {
         stopLoadingTimer();
         loadingBar.classList.remove('active');
-        scanBtn.disabled = false;
       }
     });
 
