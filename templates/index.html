@@ -356,7 +356,7 @@
         <p style="font-size:14px; color:var(--muted); margin-top:4px;">Paste a GitHub repository URL and CodeScope will shallow-clone and analyze everything.</p>
         <form id="ghForm" class="gh-form">
           <input id="ghUrlInput" class="gh-input" type="text" placeholder="Paste your GitHub repo link (e.g., https://github.com/username/repository)" required />
-          <button type="submit" class="btn btn-primary">Analyze Repository</button>
+          <button type="submit" class="btn btn-primary" id="ghScanBtn">Analyze Repository</button>
         </form>
       </div>
 
@@ -584,6 +584,9 @@
       errorBox.classList.remove('active');
       const url = ghUrlInput.value.trim();
       if (!url) return;
+      if (loadingBar.classList.contains('active')) return; // Prevent double scan
+      const scanBtn = document.getElementById('ghScanBtn');
+      scanBtn.disabled = true;
       loadingBar.classList.add('active');
       document.getElementById('loadingTitle').textContent = `Cloning & analyzing ${url}...`;
       startLoadingTimer('Downloading & scanning repository');
@@ -602,6 +605,7 @@
       } finally {
         stopLoadingTimer();
         loadingBar.classList.remove('active');
+        scanBtn.disabled = false;
       }
     });
 
