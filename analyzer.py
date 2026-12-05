@@ -549,7 +549,7 @@ def analyze_directory(root: Path, project_name: str, source_type: str = "ZIP Arc
     total_code_lines = sum(
         v["code_lines"] for k, v in lang_stats.items() if k not in NON_CODE_LANGUAGES
     )
-    total_all_lines = sum(v["total_lines"] for v in lang_stats.values())
+    total_all_lines = sum(v["total_lines"] for k, v in lang_stats.items() if k not in NON_CODE_LANGUAGES)
     total_comments = sum(
         v["comment_lines"] for k, v in lang_stats.items() if k not in NON_CODE_LANGUAGES
     )
