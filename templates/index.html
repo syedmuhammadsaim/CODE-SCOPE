@@ -410,6 +410,24 @@
         </div>
       </div>
 
+      <div class="card" id="aiReviewCard">
+        <div class="card-title">
+          <span>🤖 AI Architecture Review</span>
+          <span id="aiReviewModelBadge" class="badge badge-neutral">Groq Llama-3</span>
+        </div>
+        <p id="aiReviewSummary" style="font-size:14px; color:var(--text); margin-bottom:14px;"></p>
+        <div id="aiReviewColumns" class="two-col" style="margin-bottom:0; display:none;">
+          <div style="background:var(--success-bg); padding:14px 16px; border-radius:10px;">
+            <strong style="font-size:13px; color:var(--success); display:block; margin-bottom:6px;">Key Engineering Strengths</strong>
+            <ul id="aiStrengthsList" style="padding-left:18px; font-size:13px; color:var(--text);"></ul>
+          </div>
+          <div style="background:var(--accent-soft); padding:14px 16px; border-radius:10px;">
+            <strong style="font-size:13px; color:var(--accent); display:block; margin-bottom:6px;">Recommended Improvements</strong>
+            <ul id="aiImprovementsList" style="padding-left:18px; font-size:13px; color:var(--text);"></ul>
+          </div>
+        </div>
+      </div>
+
       <div class="two-col">
         <div class="card">
           <div class="card-title">
@@ -680,6 +698,25 @@
       document.getElementById('kpiArch').textContent = `${fmt(s.api_endpoints)} / ${fmt(s.db_models)}`;
       document.getElementById('kpiScore').textContent = `${q.score} / 100`;
       document.getElementById('kpiScoreSub').textContent = `Overall Grade: ${q.grade}`;
+
+      // Groq AI Review
+      const rev = data.ai_review || {};
+      const revBadge = document.getElementById('aiReviewModelBadge');
+      const revSum = document.getElementById('aiReviewSummary');
+      const revCols = document.getElementById('aiReviewColumns');
+      if (rev.enabled && rev.summary) {
+        revBadge.textContent = `Live • ${rev.model || 'Groq'}`;
+        revBadge.className = 'badge badge-success';
+        revSum.textContent = rev.summary;
+        revCols.style.display = 'grid';
+        document.getElementById('aiStrengthsList').innerHTML = (rev.strengths || []).map(x => `<li>${x}</li>`).join('');
+        document.getElementById('aiImprovementsList').innerHTML = (rev.improvements || []).map(x => `<li>${x}</li>`).join('');
+      } else {
+        revBadge.textContent = 'API Key Not Set';
+        revBadge.className = 'badge badge-neutral';
+        revSum.textContent = rev.note || 'Add GROQ_API_KEY in .env to enable live Groq AI architecture reviews.';
+        revCols.style.display = 'none';
+      }
 
       document.getElementById('aiBar').style.width = `${ai.ai_percent}%`;
       document.getElementById('aiLegendAi').textContent = `AI-Pattern: ${ai.ai_percent}%`;

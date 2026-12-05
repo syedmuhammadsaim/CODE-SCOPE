@@ -25,9 +25,11 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
 from requests.adapters import HTTPAdapter
 
+from ai_reviewer import generate_ai_summary, load_local_env
 from analyzer import IGNORE_DIRS, LANGUAGE_BY_EXT, MAX_READ_FILE_BYTES, analyze_directory, safe_extract_zip
 
 BASE_DIR = Path(__file__).resolve().parent
+load_local_env(BASE_DIR / ".env")
 TEMPLATES = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 MAX_UPLOAD_BYTES = 150 * 1024 * 1024  # 150 MB
 GITHUB_URL_RE = re.compile(
@@ -64,6 +66,19 @@ async def llms_txt() -> FileResponse:
     return FileResponse(BASE_DIR / "static" / "llms.txt", media_type="text/plain")
 
 
+def _read_readme_excerpt(root: Path) -> str:
+    """Return a short README excerpt (if present) for AI architecture context."""
+    for candidate in (root, *(p for p in root.iterdir() if p.is_dir())):
+        for name in ("README.md", "readme.md", "README.txt", "README"):
+            fp = candidate / name
+            if fp.is_file():
+                try:
+                    return fp.read_text(encoding="utf-8", errors="ignore")[:1500]
+                except OSError:
+                    pass
+    return ""
+
+
 @app.post("/api/analyze")
 async def analyze_zip(file: UploadFile = File(...)) -> JSONResponse:
     """Accept a .zip project upload, scan it safely in a temp folder, and return full metrics."""
@@ -93,7 +108,9 @@ async def analyze_zip(file: UploadFile = File(...)) -> JSONResponse:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
         project_name = Path(filename).stem
-        result = analyze_directory(extract_dir, project_name, source_type="ZIP Archive")
+        result = await run_in_threadpool(analyze_directory, extract_dir, project_name, "ZIP Archive")
+        readme_excerpt = _read_readme_excerpt(extract_dir)
+        result["ai_review"] = await run_in_threadpool(generate_ai_summary, result, readme_excerpt)
         return JSONResponse(content=result)
 
 
@@ -212,6 +229,8 @@ async def analyze_github(payload: GitHubScanRequest) -> JSONResponse:
                     shutil.move(str(item), str(dest))
 
         result = await run_in_threadpool(analyze_directory, target_dir, repo_name, "GitHub Repository")
+        readme_excerpt = _read_readme_excerpt(target_dir)
+        result["ai_review"] = await run_in_threadpool(generate_ai_summary, result, readme_excerpt)
         return JSONResponse(content=result)
 
 
