@@ -538,11 +538,11 @@
     function startLoadingTimer(baseText) {
       let sec = 0;
       const sub = document.getElementById('loadingSub');
-      sub.textContent = `${baseText} (0s — large repos like 100MB+ may take 30–90s)`;
+      sub.textContent = `${baseText} (0s — usually finishes in 5–20s)`;
       clearInterval(loadingTimer);
       loadingTimer = setInterval(() => {
         sec += 1;
-        sub.textContent = `${baseText} (${sec}s — please wait, large repos may take 30–90s)`;
+        sub.textContent = `${baseText} (${sec}s — scanning files...)`;
       }, 1000);
     }
     function stopLoadingTimer() {

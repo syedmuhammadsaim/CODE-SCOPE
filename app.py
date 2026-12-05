@@ -5,23 +5,27 @@ Supports both ZIP archive upload and direct public GitHub repository URL scannin
 
 from __future__ import annotations
 
+import concurrent.futures
 import io
 import re
 import shutil
 import tarfile
 import tempfile
+import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
 
+import requests
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
+from requests.adapters import HTTPAdapter
 
-from analyzer import analyze_directory, safe_extract_zip
+from analyzer import IGNORE_DIRS, LANGUAGE_BY_EXT, MAX_READ_FILE_BYTES, analyze_directory, safe_extract_zip
 
 BASE_DIR = Path(__file__).resolve().parent
 TEMPLATES = Jinja2Templates(directory=str(BASE_DIR / "templates"))
@@ -93,9 +97,70 @@ async def analyze_zip(file: UploadFile = File(...)) -> JSONResponse:
         return JSONResponse(content=result)
 
 
+def _fast_fetch_github_tree(owner: str, repo_name: str, target_dir: Path) -> bool:
+    """
+    Fast path: fetch repo tree via GitHub API and download only code/manifest/doc
+    files in parallel using a Keep-Alive session (skips heavy images/videos/binaries).
+    Returns True on success, False to fall back to tarball download.
+    """
+    session = requests.Session()
+    session.mount("https://", HTTPAdapter(pool_connections=24, pool_maxsize=24))
+    session.headers.update({"User-Agent": "CODE-SCOPE/2.0"})
+
+    tree_url = f"https://api.github.com/repos/{owner}/{repo_name}/git/trees/HEAD?recursive=1"
+    try:
+        resp = session.get(tree_url, timeout=15)
+        if resp.status_code != 200:
+            return False
+        payload = resp.json()
+        if payload.get("truncated"):
+            return False
+        entries = payload.get("tree", [])
+    except Exception:
+        return False
+
+    target_dir.mkdir(parents=True, exist_ok=True)
+    special_names = {"dockerfile", "makefile", "license", "license.md", "license.txt", "licence", "requirements.txt", "package.json"}
+    blobs_to_fetch: list[str] = []
+
+    for item in entries:
+        rel = item.get("path", "")
+        parts = rel.split("/")
+        if any(p in IGNORE_DIRS or p == "__MACOSX" for p in parts[:-1]):
+            continue
+        if item.get("type") == "tree":
+            if parts[-1] not in IGNORE_DIRS:
+                (target_dir / rel).mkdir(parents=True, exist_ok=True)
+        elif item.get("type") == "blob":
+            file_path = target_dir / rel
+            file_path.parent.mkdir(parents=True, exist_ok=True)
+            ext = Path(rel).suffix.lower()
+            name_lower = Path(rel).name.lower()
+            size = int(item.get("size") or 0)
+            is_wanted = (
+                (ext in LANGUAGE_BY_EXT or name_lower in special_names or name_lower.startswith("readme"))
+                and size <= MAX_READ_FILE_BYTES
+            )
+            if is_wanted:
+                blobs_to_fetch.append(rel)
+            else:
+                file_path.touch()
+
+    def download_blob(rel_path: str) -> None:
+        raw_url = f"https://raw.githubusercontent.com/{owner}/{repo_name}/HEAD/{urllib.parse.quote(rel_path)}"
+        r = session.get(raw_url, timeout=20)
+        if r.status_code == 200:
+            (target_dir / rel_path).write_bytes(r.content)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=24) as executor:
+        list(executor.map(download_blob, blobs_to_fetch))
+
+    return True
+
+
 @app.post("/api/analyze-github")
 async def analyze_github(payload: GitHubScanRequest) -> JSONResponse:
-    """Download a public GitHub repository tarball and return full metrics."""
+    """Fast-fetch via GitHub Tree API (or tarball fallback) and return full metrics."""
     repo_url = payload.url.strip().split("?", 1)[0].split("#", 1)[0].rstrip("/")
     match = GITHUB_URL_RE.match(repo_url)
     if not match:
@@ -106,45 +171,47 @@ async def analyze_github(payload: GitHubScanRequest) -> JSONResponse:
 
     owner, repo_name = match.group(1), match.group(2)
 
-    async def _download_tarball(branch: str) -> bytes:
-        url = f"https://codeload.github.com/{owner}/{repo_name}/tar.gz/refs/heads/{branch}"
-
-        def _fetch() -> bytes:
-            req = urllib.request.Request(url, headers={"User-Agent": "CODE-SCOPE"})
-            with urllib.request.urlopen(req, timeout=180) as resp:
-                return resp.read()
-
-        return await run_in_threadpool(_fetch)
-
-    tarball_bytes = None
-    download_error = None
-    for branch in ("main", "master"):
-        try:
-            tarball_bytes = await _download_tarball(branch)
-            break
-        except Exception as exc:
-            download_error = exc
-
-    if tarball_bytes is None:
-        raise HTTPException(
-            status_code=400,
-            detail="Could not download the repository archive. Please verify the repo is public and the URL is correct. (Download failed: {err})".format(err=download_error),
-        )
-
     with tempfile.TemporaryDirectory(prefix="codescope_gh_", ignore_cleanup_errors=True) as tmp_dir:
         target_dir = Path(tmp_dir) / repo_name
-        target_dir.mkdir(parents=True, exist_ok=True)
+        used_fast = await run_in_threadpool(_fast_fetch_github_tree, owner, repo_name, target_dir)
 
-        with tarfile.open(fileobj=io.BytesIO(tarball_bytes), mode="r:gz") as tar:
-            tar.extractall(path=tmp_dir, filter="data")
+        if not used_fast:
+            async def _download_tarball(branch: str) -> bytes:
+                url = f"https://codeload.github.com/{owner}/{repo_name}/tar.gz/refs/heads/{branch}"
 
-        top_level = next(p for p in Path(tmp_dir).iterdir() if p.is_dir())
-        for item in top_level.iterdir():
-            dest = target_dir / item.name
-            if not dest.exists():
-                shutil.move(str(item), str(dest))
+                def _fetch() -> bytes:
+                    req = urllib.request.Request(url, headers={"User-Agent": "CODE-SCOPE"})
+                    with urllib.request.urlopen(req, timeout=180) as resp:
+                        return resp.read()
 
-        result = analyze_directory(target_dir, repo_name, source_type="GitHub Repository")
+                return await run_in_threadpool(_fetch)
+
+            tarball_bytes = None
+            download_error = None
+            for branch in ("main", "master"):
+                try:
+                    tarball_bytes = await _download_tarball(branch)
+                    break
+                except Exception as exc:
+                    download_error = exc
+
+            if tarball_bytes is None:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Could not download the repository archive. Please verify the repo is public and the URL is correct. (Download failed: {err})".format(err=download_error),
+                )
+
+            target_dir.mkdir(parents=True, exist_ok=True)
+            with tarfile.open(fileobj=io.BytesIO(tarball_bytes), mode="r:gz") as tar:
+                tar.extractall(path=tmp_dir, filter="data")
+
+            top_level = next(p for p in Path(tmp_dir).iterdir() if p.is_dir() and p != target_dir)
+            for item in top_level.iterdir():
+                dest = target_dir / item.name
+                if not dest.exists():
+                    shutil.move(str(item), str(dest))
+
+        result = await run_in_threadpool(analyze_directory, target_dir, repo_name, "GitHub Repository")
         return JSONResponse(content=result)
 
 
