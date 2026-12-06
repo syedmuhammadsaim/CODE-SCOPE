@@ -123,6 +123,25 @@ async def llms_txt() -> FileResponse:
     return FileResponse(BASE_DIR / "static" / "llms.txt", media_type="text/plain")
 
 
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon() -> FileResponse:
+    return FileResponse(BASE_DIR / "static" / "favicon.ico", media_type="image/x-icon")
+
+
+@app.get("/apple-touch-icon.png", include_in_schema=False)
+@app.get("/apple-touch-icon-precomposed.png", include_in_schema=False)
+async def apple_touch_icon() -> FileResponse:
+    return FileResponse(BASE_DIR / "static" / "apple-touch-icon.png", media_type="image/png")
+
+
+@app.get("/site.webmanifest", include_in_schema=False)
+async def site_webmanifest() -> FileResponse:
+    return FileResponse(
+        BASE_DIR / "static" / "site.webmanifest",
+        media_type="application/manifest+json",
+    )
+
+
 @app.get("/{filename}.html", include_in_schema=False)
 async def search_console_file(filename: str) -> FileResponse:
     """Serve Google Search Console HTML verification files kept in static/."""
