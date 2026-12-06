@@ -59,6 +59,17 @@
     <a href="#author"><b>👨‍💻 Author</b></a>
   </p>
 
+  <br />
+
+  <!-- LIVE WEBSITE PREVIEW -->
+  <img src="docs/screenshots/code-scope-homepage.png" alt="CODE-SCOPE Live Website Preview — ZIP & GitHub Repository Analyzer" width="100%" style="border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.2);" />
+
+  <br />
+
+  <p align="center">
+    <em>🌐 <b>CODE-SCOPE Live Platform</b> &nbsp;•&nbsp; Deployed on Railway &nbsp;•&nbsp; <a href="https://code-scope-production.up.railway.app" target="_blank"><b>code-scope-production.up.railway.app</b></a></em>
+  </p>
+
 </div>
 
 <br />
