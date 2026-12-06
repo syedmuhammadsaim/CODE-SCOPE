@@ -167,6 +167,17 @@ This repo ships a `render.yaml` Docker blueprint, so a free host can run it with
    Free instances sleep after ~15 minutes idle, so the first visit can take ~50 s to wake.
 3. Your live URL will be `https://code-scope.onrender.com` (or whatever name you pick).
 
+### 1b. Deploy free without a card (Railway)
+Render asks for card verification for new accounts; Railway does not.
+
+1. Open [railway.com](https://railway.com) → **Login with GitHub** → authorize.
+2. **New Project** → **Deploy from GitHub repo** → pick `syedmuhammadsaim/CODE-SCOPE`.
+3. Railway finds the `Dockerfile` and builds it automatically — no settings needed (the container listens on Railway's `PORT`).
+4. Open the service → **Settings → Networking → Generate Domain** to get `https://<name>.up.railway.app`.
+5. **Variables** → add `SITE_URL` = that domain → Redeploy.
+
+Railway's 30-day trial gives $5 of credit with no card, then the Free plan gives $1/month of usage and services sleep after 5–10 idle minutes (they wake on the next request).
+
 ### 2. Environment variables (Dashboard → Environment)
 
 | Key | Value | Why it matters |
