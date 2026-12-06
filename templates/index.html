@@ -372,21 +372,8 @@
       .dropzone small { font-size: 11.5px; }
     }
 
-    .seo-content { margin-top: 30px; padding-top: 26px; border-top: 1px solid var(--border); }
-    .seo-content h2 { font-size: clamp(18px, 2.4vw, 22px); color: var(--text); margin-bottom: 10px; }
-    .seo-content h3 { font-size: 14.5px; color: var(--text); margin-bottom: 6px; }
-    .seo-content p { font-size: 14px; line-height: 1.65; color: var(--muted); }
-    .seo-content p + p { margin-top: 8px; }
-    .seo-content code { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; background: var(--surface-subtle); padding: 1px 5px; border-radius: 5px; }
-    .seo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
-    .seo-grid p { font-size: 13.5px; }
-
-    @media (max-width: 1024px) {
-      .seo-grid { grid-template-columns: 1fr; }
-    }
-
     @media print {
-      header .header-actions, #uploadSection, .seo-content { display: none !important; }
+      header .header-actions, #uploadSection { display: none !important; }
       body { background: #fff; }
       .card { box-shadow: none; break-inside: avoid; }
     }
@@ -602,31 +589,6 @@
         </div>
       </div>
     </div>
-
-    <section class="seo-content" aria-labelledby="aboutHeading">
-      <h2 id="aboutHeading">Free ZIP &amp; GitHub Repository Analyzer</h2>
-      <p>CODE-SCOPE is a free online <strong>static code analysis</strong> tool. Drop a project <code>.zip</code> archive or paste a public GitHub repository link and get an instant report: total folders and files, code lines, comments and blank lines across 35+ languages, detected frameworks and dependencies, API endpoints and database models, exposed API keys or secrets, README/license/test/CI checks, a 0&ndash;100 quality score, and an estimate of how much of the code follows AI-generated patterns versus hand-written patterns.</p>
-      <p>There is no signup, no install and no database. The archive is extracted in an isolated temporary folder, scanned in seconds, and deleted right after the report is generated. Every report can be exported as JSON or saved as a PDF.</p>
-
-      <div class="seo-grid">
-        <div>
-          <h3>What can you analyze?</h3>
-          <p>Any public GitHub repository URL, or any project <code>.zip</code> up to 150 MB &mdash; Python, JavaScript, TypeScript, Java, C#, Go, Rust, PHP, Ruby, HTML, CSS, SQL and more.</p>
-        </div>
-        <div>
-          <h3>Who is it for?</h3>
-          <p>Developers auditing a portfolio project, students checking code quality before submission, reviewers doing quick tech-stack and security triage, and teams comparing AI-assisted with human-written codebases.</p>
-        </div>
-        <div>
-          <h3>Is it really free?</h3>
-          <p>Yes &mdash; scanning a project costs nothing and needs no account. The full source code is open on <a href="https://github.com/syedmuhammadsaim/CODE-SCOPE" target="_blank" rel="noopener" style="color:var(--accent);">GitHub</a>.</p>
-        </div>
-        <div>
-          <h3>Is my code uploaded or stored?</h3>
-          <p>Uploads go to a temporary directory on the server, are analyzed locally, and the folder is deleted immediately after the JSON report is returned. Nothing is kept permanently.</p>
-        </div>
-      </div>
-    </section>
 
     <footer>
       <span>&copy; 2026 <strong style="color:var(--text);">CODE-SCOPE Foundation</strong>. All Rights Reserved.</span>

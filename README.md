@@ -204,7 +204,6 @@ Railway's 30-day trial gives $5 of credit with no card, then the Free plan gives
 - Rich `<title>`, meta description, keywords, canonical URL and `robots` with `max-image-preview:large`
 - Open Graph + Twitter `summary_large_image` card with generated `static/og-image.jpg`
 - Schema.org `SoftwareApplication` and `WebSite` JSON-LD
-- Visible H1/H2 description and FAQ copy — Google needs crawlable text, not only a JS tool
 - Absolute `sitemap.xml` (with `lastmod`) and `robots.txt` generated from the live origin
 - `/llms.txt` for AI crawlers and `/health` for uptime monitors
 
