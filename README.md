@@ -10,6 +10,10 @@
   <br />
 
   <p align="center">
+    🔗 <b>Live:</b> <a href="https://code-scope-production.up.railway.app">code-scope-production.up.railway.app</a>
+  </p>
+
+  <p align="center">
     Drop any <b><code>.zip</code> project archive</b> or paste any <b>public GitHub repository URL</b> to inspect folders, files, lines of code, frameworks, dependencies, API routes, security secrets, and AI-vs-human authorship signals in seconds.
   </p>
 
@@ -17,6 +21,10 @@
 
   <!-- REPO & STATUS BADGES -->
   <p align="center">
+    <a href="https://code-scope-production.up.railway.app">
+      <img src="https://img.shields.io/badge/LIVE_DEMO-code--scope-15803D?style=for-the-badge&logo=railway&logoColor=white" alt="Live Demo" />
+    </a>
+    &nbsp;
     <a href="https://github.com/syedmuhammadsaim/CODE-SCOPE">
       <img src="https://img.shields.io/badge/GitHub-CODE--SCOPE-1C1917?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repo" />
     </a>
