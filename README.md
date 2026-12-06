@@ -219,10 +219,11 @@ Railway's 30-day trial gives $5 of credit with no card, then the Free plan gives
 <br />
 
 **Syed Muhammad Saim**
+* **🌐 Live Platform:** [https://code-scope-production.up.railway.app](https://code-scope-production.up.railway.app)
 * **GitHub:** [@syedmuhammadsaim](https://github.com/syedmuhammadsaim)
 * **Email:** syedmuhammadsaim.contact@gmail.com
 * **Repository:** [syedmuhammadsaim/CODE-SCOPE](https://github.com/syedmuhammadsaim/CODE-SCOPE)
-* **Status:** Active Open-Source Project Intelligence Platform
+* **Status:** Verified Active Production Platform
 * **Contributions:** Open to Pull Requests, Code Reviews & Community Discussions
 
 <br />
