@@ -5,6 +5,7 @@ Supports both ZIP archive upload and direct public GitHub repository URL scannin
 
 from __future__ import annotations
 
+import asyncio
 import concurrent.futures
 import io
 import re
@@ -32,6 +33,8 @@ BASE_DIR = Path(__file__).resolve().parent
 load_local_env(BASE_DIR / ".env")
 TEMPLATES = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 MAX_UPLOAD_BYTES = 150 * 1024 * 1024  # 150 MB
+MAX_CONCURRENT_SCANS = 3
+_SCAN_SEMAPHORE = asyncio.Semaphore(MAX_CONCURRENT_SCANS)
 GITHUB_URL_RE = re.compile(
     r"^(?:https?://)?(?:www\.)?github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?(?:/(?:tree|blob|releases|issues|pulls).*)?/?$"
 )
@@ -64,6 +67,26 @@ async def sitemap_xml() -> FileResponse:
 @app.get("/llms.txt", include_in_schema=False)
 async def llms_txt() -> FileResponse:
     return FileResponse(BASE_DIR / "static" / "llms.txt", media_type="text/plain")
+
+
+def _safe_extract_tar(tar: tarfile.TarFile, dest: Path) -> None:
+    """Extract a repository tarball, blocking path traversal on every Python version."""
+    try:
+        tar.extractall(path=dest, filter="data")
+        return
+    except TypeError:
+        pass
+    except tarfile.TarError as exc:
+        raise ValueError(f"Invalid repository archive: {exc}") from exc
+
+    dest_resolved = dest.resolve()
+    for member in tar.getmembers():
+        target = (dest / member.name).resolve()
+        if target != dest_resolved and dest_resolved not in target.parents:
+            raise ValueError(f"Unsafe path in repository archive: {member.name}")
+        if member.issym() or member.islnk():
+            continue
+        tar.extract(member, path=dest)
 
 
 def _read_readme_excerpt(root: Path) -> str:
@@ -108,9 +131,10 @@ async def analyze_zip(file: UploadFile = File(...)) -> JSONResponse:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
         project_name = Path(filename).stem
-        result = await run_in_threadpool(analyze_directory, extract_dir, project_name, "ZIP Archive")
-        readme_excerpt = _read_readme_excerpt(extract_dir)
-        result["ai_review"] = await run_in_threadpool(generate_ai_summary, result, readme_excerpt)
+        async with _SCAN_SEMAPHORE:
+            result = await run_in_threadpool(analyze_directory, extract_dir, project_name, "ZIP Archive")
+            readme_excerpt = _read_readme_excerpt(extract_dir)
+            result["ai_review"] = await run_in_threadpool(generate_ai_summary, result, readme_excerpt)
         return JSONResponse(content=result)
 
 
@@ -128,12 +152,15 @@ def _fast_fetch_github_tree(owner: str, repo_name: str, target_dir: Path) -> boo
     try:
         resp = session.get(tree_url, timeout=15)
         if resp.status_code != 200:
+            session.close()
             return False
         payload = resp.json()
         if payload.get("truncated"):
+            session.close()
             return False
         entries = payload.get("tree", [])
     except Exception:
+        session.close()
         return False
 
     target_dir.mkdir(parents=True, exist_ok=True)
@@ -149,8 +176,6 @@ def _fast_fetch_github_tree(owner: str, repo_name: str, target_dir: Path) -> boo
             if parts[-1] not in IGNORE_DIRS:
                 (target_dir / rel).mkdir(parents=True, exist_ok=True)
         elif item.get("type") == "blob":
-            file_path = target_dir / rel
-            file_path.parent.mkdir(parents=True, exist_ok=True)
             ext = Path(rel).suffix.lower()
             name_lower = Path(rel).name.lower()
             size = int(item.get("size") or 0)
@@ -160,19 +185,31 @@ def _fast_fetch_github_tree(owner: str, repo_name: str, target_dir: Path) -> boo
             )
             if is_wanted:
                 blobs_to_fetch.append(rel)
-            else:
-                file_path.touch()
+
+    downloaded: list[str] = []
 
     def download_blob(rel_path: str) -> None:
         raw_url = f"https://raw.githubusercontent.com/{owner}/{repo_name}/HEAD/{urllib.parse.quote(rel_path)}"
-        r = session.get(raw_url, timeout=20)
+        try:
+            r = session.get(raw_url, timeout=20)
+        except requests.RequestException:
+            return
         if r.status_code == 200:
-            (target_dir / rel_path).write_bytes(r.content)
+            destination = target_dir / rel_path
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(r.content)
+            downloaded.append(rel_path)
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=24) as executor:
-        list(executor.map(download_blob, blobs_to_fetch))
+    try:
+        if blobs_to_fetch:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=24) as executor:
+                list(executor.map(download_blob, blobs_to_fetch))
+    finally:
+        session.close()
 
-    return True
+    # An unreadable tree is fine, but a tree whose every blob download failed
+    # (rate limit, outage, private repo) must fall back instead of returning an empty scan.
+    return bool(downloaded) or not blobs_to_fetch
 
 
 @app.post("/api/analyze-github")
@@ -219,18 +256,24 @@ async def analyze_github(payload: GitHubScanRequest) -> JSONResponse:
                 )
 
             target_dir.mkdir(parents=True, exist_ok=True)
-            with tarfile.open(fileobj=io.BytesIO(tarball_bytes), mode="r:gz") as tar:
-                tar.extractall(path=tmp_dir, filter="data")
+            try:
+                with tarfile.open(fileobj=io.BytesIO(tarball_bytes), mode="r:gz") as tar:
+                    _safe_extract_tar(tar, tmp_dir)
+            except (tarfile.TarError, ValueError) as exc:
+                raise HTTPException(status_code=400, detail=f"Could not unpack the repository archive: {exc}") from exc
 
-            top_level = next(p for p in Path(tmp_dir).iterdir() if p.is_dir() and p != target_dir)
+            top_level = next((p for p in Path(tmp_dir).iterdir() if p.is_dir() and p != target_dir), None)
+            if top_level is None:
+                raise HTTPException(status_code=400, detail="The repository archive was empty or could not be unpacked.")
             for item in top_level.iterdir():
                 dest = target_dir / item.name
                 if not dest.exists():
                     shutil.move(str(item), str(dest))
 
-        result = await run_in_threadpool(analyze_directory, target_dir, repo_name, "GitHub Repository")
-        readme_excerpt = _read_readme_excerpt(target_dir)
-        result["ai_review"] = await run_in_threadpool(generate_ai_summary, result, readme_excerpt)
+        async with _SCAN_SEMAPHORE:
+            result = await run_in_threadpool(analyze_directory, target_dir, repo_name, "GitHub Repository")
+            readme_excerpt = _read_readme_excerpt(target_dir)
+            result["ai_review"] = await run_in_threadpool(generate_ai_summary, result, readme_excerpt)
         return JSONResponse(content=result)
 
 

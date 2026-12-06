@@ -157,6 +157,38 @@ SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("Hardcoded Secret/Key", re.compile(r"(?i)(?:api_key|secret_key|password|passwd)\s*[=:]\s*['\"][^'\"]{10,}['\"]")),
 ]
 
+BLOCK_COMMENT_MARKERS: dict[str, tuple[tuple[str, str], ...]] = {
+    "Python": (('"""', '"""'), ("'''", "'''")),
+    "JavaScript": (("/*", "*/"),),
+    "JavaScript (JSX)": (("/*", "*/"),),
+    "TypeScript": (("/*", "*/"),),
+    "TypeScript (TSX)": (("/*", "*/"),),
+    "Java": (("/*", "*/"),),
+    "Kotlin": (("/*", "*/"),),
+    "Go": (("/*", "*/"),),
+    "Rust": (("/*", "*/"),),
+    "C": (("/*", "*/"),),
+    "C++": (("/*", "*/"),),
+    "C/C++ Header": (("/*", "*/"),),
+    "C#": (("/*", "*/"),),
+    "PHP": (("/*", "*/"),),
+    "Swift": (("/*", "*/"),),
+    "Dart": (("/*", "*/"),),
+    "CSS": (("/*", "*/"),),
+    "SCSS": (("/*", "*/"),),
+    "Sass": (("/*", "*/"),),
+    "LESS": (("/*", "*/"),),
+    "HTML": (("<!--", "-->"),),
+    "SQL": (("/*", "*/"),),
+}
+
+TEST_FILE_PATTERN = re.compile(
+    r"^(?:(?:test_.*)|(?:.*_test\.[a-z0-9]+)|(?:.*\.(?:test|spec)\.[a-z0-9]+))$",
+    re.IGNORECASE,
+)
+TEST_CLASS_PATTERN = re.compile(r".*(?:Test|Tests|Spec)\.(?:cs|java|kt|swift|rb|php)$")
+TEST_DIR_PATTERN = re.compile(r"(?:^|/)(?:tests?|__tests__|specs?)/", re.IGNORECASE)
+
 API_ROUTE_PATTERN = re.compile(
     r"@(?:app|router)\.(?:get|post|put|delete|patch)\(|"
     r"\[Http(?:Get|Post|Put|Delete|Patch)\b|"
@@ -184,9 +216,40 @@ def safe_extract_zip(zip_path: Path, dest_dir: Path) -> None:
             if total_size > MAX_UNCOMPRESSED_BYTES:
                 raise ValueError("ZIP uncompressed size exceeds the 350 MB safety limit.")
             target = (dest_dir / info.filename).resolve()
-            if not str(target).startswith(str(dest_resolved)):
+            if target != dest_resolved and dest_resolved not in target.parents:
                 raise ValueError(f"Unsafe path in ZIP archive: {info.filename}")
         zf.extractall(dest_dir)
+
+
+def _block_comment_line_indexes(lines: list[str], language: str) -> set[int]:
+    """Return the indexes of lines that belong to block comments or docstrings."""
+    markers = BLOCK_COMMENT_MARKERS.get(language, ())
+    if not markers:
+        return set()
+    inside: str | None = None
+    flagged: set[int] = set()
+    for idx, line in enumerate(lines):
+        if inside is not None:
+            flagged.add(idx)
+            if inside in line:
+                inside = None
+            continue
+        for start, end in markers:
+            pos = line.find(start)
+            if pos == -1:
+                continue
+            if end in line[pos + len(start):]:
+                flagged.add(idx)
+            else:
+                inside = end
+                flagged.add(idx)
+            break
+    return flagged
+
+
+def _is_test_file(file_name: str) -> bool:
+    """Match real test file names, so `latest.py` or `contest.js` never count as tests."""
+    return bool(TEST_FILE_PATTERN.match(file_name) or TEST_CLASS_PATTERN.match(file_name))
 
 
 def _count_lines(content: str, language: str) -> tuple[int, int, int, int]:
@@ -196,11 +259,12 @@ def _count_lines(content: str, language: str) -> tuple[int, int, int, int]:
     blank = 0
     comment = 0
     prefixes = LINE_COMMENT_PREFIXES.get(language, ())
-    for line in lines:
+    block_indexes = _block_comment_line_indexes(lines, language)
+    for idx, line in enumerate(lines):
         stripped = line.strip()
         if not stripped:
             blank += 1
-        elif prefixes and stripped.startswith(prefixes):
+        elif idx in block_indexes or (prefixes and stripped.startswith(prefixes)):
             comment += 1
     code = max(0, total - blank - comment)
     return total, code, blank, comment
@@ -489,7 +553,7 @@ def analyze_directory(root: Path, project_name: str, source_type: str = "ZIP Arc
             has_readme = True
         if name_lower in {"license", "license.md", "license.txt", "licence"}:
             has_license = True
-        if "test" in name_lower or "/tests/" in rel_path.lower() or "/__tests__/" in rel_path.lower():
+        if TEST_DIR_PATTERN.search(rel_path) or _is_test_file(fp.name):
             has_tests = True
         if ".github/workflows" in rel_path.lower() or name_lower in {".gitlab-ci.yml", "jenkinsfile"}:
             has_ci = True

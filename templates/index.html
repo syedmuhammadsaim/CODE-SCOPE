@@ -668,6 +668,11 @@
       errorBox.classList.add('active');
     }
     function fmt(n) { return Number(n || 0).toLocaleString(); }
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, (c) => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+      ));
+    }
 
     function renderReport(data) {
       const s = data.summary;
@@ -709,8 +714,8 @@
         revBadge.className = 'badge badge-success';
         revSum.textContent = rev.summary;
         revCols.style.display = 'grid';
-        document.getElementById('aiStrengthsList').innerHTML = (rev.strengths || []).map(x => `<li>${x}</li>`).join('');
-        document.getElementById('aiImprovementsList').innerHTML = (rev.improvements || []).map(x => `<li>${x}</li>`).join('');
+        document.getElementById('aiStrengthsList').innerHTML = (rev.strengths || []).map(x => `<li>${esc(x)}</li>`).join('');
+        document.getElementById('aiImprovementsList').innerHTML = (rev.improvements || []).map(x => `<li>${esc(x)}</li>`).join('');
       } else {
         revBadge.textContent = 'API Key Not Set';
         revBadge.className = 'badge badge-neutral';
@@ -727,7 +732,7 @@
       aiBadge.className = `badge ${ai.ai_percent >= 60 ? 'badge-warning' : 'badge-success'}`;
 
       document.getElementById('aiSignals').innerHTML = (ai.signals || []).map(sig => `
-        <div class="signal-item"><span>${sig.label}</span><strong>${sig.value}</strong></div>
+        <div class="signal-item"><span>${esc(sig.label)}</span><strong>${esc(sig.value)}</strong></div>
       `).join('');
 
       const healthItems = [
@@ -745,12 +750,12 @@
       secretsBadge.textContent = `${h.secrets_count} Secret(s)`;
       secretsBadge.className = `badge ${h.secrets_count > 0 ? 'badge-danger' : 'badge-success'}`;
       document.getElementById('secretsList').innerHTML = (h.secrets || []).map(sec => `
-        <div class="secret-row">${sec.type} — ${sec.file}</div>
+        <div class="secret-row">${esc(sec.type)} — ${esc(sec.file)}</div>
       `).join('');
 
       document.getElementById('langTableBody').innerHTML = (data.languages || []).map(l => `
         <tr>
-          <td><strong>${l.language}</strong></td>
+          <td><strong>${esc(l.language)}</strong></td>
           <td class="num">${fmt(l.files)}</td>
           <td class="num">${fmt(l.code_lines)}</td>
           <td class="num">${fmt(l.comment_lines)}</td>
@@ -760,7 +765,7 @@
 
       const fwEl = document.getElementById('fwList');
       fwEl.innerHTML = (data.frameworks && data.frameworks.length)
-        ? data.frameworks.map(fw => `<span class="fw-chip">${fw.name} <span class="fw-cat">${fw.category}</span></span>`).join('')
+        ? data.frameworks.map(fw => `<span class="fw-chip">${esc(fw.name)} <span class="fw-cat">${esc(fw.category)}</span></span>`).join('')
         : '<span style="font-size:13px;color:var(--muted);">No manifest frameworks detected.</span>';
 
       // Folder Tree
@@ -768,7 +773,7 @@
       document.getElementById('treeCountBadge').textContent = `${tree.length} items`;
       document.getElementById('folderTree').innerHTML = tree.map(item => `
         <div class="tree-row">
-          <span class="tree-name">${item.type === 'folder' ? '📁 ' : '📄 '}${item.name}</span>
+          <span class="tree-name">${item.type === 'folder' ? '📁 ' : '📄 '}${esc(item.name)}</span>
           <span class="tree-meta">${item.type === 'folder' ? `${item.files} files, ${item.subfolders} dirs` : `${item.size_kb} KB`}</span>
         </div>
       `).join('') || '<span style="font-size:13px;color:var(--muted);">Empty directory</span>';
@@ -777,13 +782,13 @@
       const deps = data.dependencies || [];
       document.getElementById('depsCountBadge').textContent = `${deps.length}`;
       document.getElementById('depsTableBody').innerHTML = deps.length
-        ? deps.map(d => `<tr><td class="mono">${d.name}</td><td class="mono">${d.version}</td><td><span class="badge badge-neutral">${d.source}</span></td></tr>`).join('')
+        ? deps.map(d => `<tr><td class="mono">${esc(d.name)}</td><td class="mono">${esc(d.version)}</td><td><span class="badge badge-neutral">${esc(d.source)}</span></td></tr>`).join('')
         : '<tr><td colspan="3" style="color:var(--muted);">No package manifests found.</td></tr>';
 
       document.getElementById('filesTableBody').innerHTML = (data.largest_files || []).map(f => `
         <tr>
-          <td class="mono">${f.path}</td>
-          <td>${f.language}</td>
+          <td class="mono">${esc(f.path)}</td>
+          <td>${esc(f.language)}</td>
           <td class="num">${fmt(f.code_lines)}</td>
           <td class="num">${f.size_kb} KB</td>
         </tr>

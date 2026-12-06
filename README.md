@@ -81,7 +81,7 @@
 | :--- | :---: | :--- |
 | `/` | `GET` | Serves the responsive Warm Alabaster & Charcoal Ink dashboard ([index.html](templates/index.html)). |
 | `/api/analyze` | `POST` | Safely extracts an uploaded `.zip` in an isolated temp folder (Zip-Slip & Zip-Bomb guarded) and returns full JSON metrics. |
-| `/api/analyze-github` | `POST` | Shallow-clones (`--depth 1`) any public GitHub repository into a temp directory, runs full analysis, and cleans up immediately. |
+| `/api/analyze-github` | `POST` | Fetches any public GitHub repository tree via the GitHub API and downloads source files in parallel (tarball fallback), runs full analysis, and cleans up immediately. |
 | `/static/logo.svg` | `GET` | Serves the custom CODE-SCOPE vector brand mark and favicon. |
 
 <br />
@@ -109,7 +109,7 @@ CODE-SCOPE computes four transparent structural signals across all eligible sour
 
 ### 📋 Prerequisites
 * **Python 3.10+**
-* **Git** (required for scanning remote GitHub URLs)
+* **Internet access** (required for scanning remote GitHub URLs)
 
 ### 1. Clone the Repository
 ```bash
