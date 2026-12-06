@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import asyncio
 import concurrent.futures
+import datetime as dt
 import io
+import os
 import re
 import shutil
 import tarfile
@@ -20,7 +22,7 @@ from pathlib import Path
 import requests
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
@@ -39,7 +41,11 @@ GITHUB_URL_RE = re.compile(
     r"^(?:https?://)?(?:www\.)?github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+?)(?:\.git)?(?:/(?:tree|blob|releases|issues|pulls).*)?/?$"
 )
 
-app = FastAPI(title="CODE-SCOPE — All-in-One Project Intelligence", version="2.0.0")
+app = FastAPI(
+    title="CODE-SCOPE — All-in-One Project Intelligence",
+    version="2.0.0",
+    description="Free online static analysis for .zip project archives and public GitHub repositories: files, LOC, tech stack, dependencies, secrets and AI-code estimation.",
+)
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
 
@@ -47,21 +53,69 @@ class GitHubScanRequest(BaseModel):
     url: str
 
 
+def _site_origin(request: Request) -> str:
+    """Public origin of the deployment, used for canonical, sitemap and social URLs."""
+    override = os.environ.get("SITE_URL", "").strip().rstrip("/")
+    if override:
+        return override
+    origin = str(request.base_url).rstrip("/")
+    if origin.startswith("http://") and "127.0.0.1" not in origin and "localhost" not in origin:
+        origin = "https://" + origin[len("http://"):]
+    return origin
+
+
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request) -> HTMLResponse:
     """Render the All-in-One project intelligence dashboard."""
-    base_url = str(request.base_url).rstrip("/")
-    return TEMPLATES.TemplateResponse(request, "index.html", {"base_url": base_url})
+    return TEMPLATES.TemplateResponse(
+        request,
+        "index.html",
+        {
+            "base_url": _site_origin(request),
+            "google_site_verification": os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip(),
+        },
+    )
 
 
-@app.get("/robots.txt", include_in_schema=False)
-async def robots_txt() -> FileResponse:
-    return FileResponse(BASE_DIR / "static" / "robots.txt", media_type="text/plain")
+@app.get("/robots.txt", include_in_schema=False, response_class=PlainTextResponse)
+async def robots_txt(request: Request) -> PlainTextResponse:
+    """Crawler rules with an absolute sitemap URL so it works on any deployed domain."""
+    body = (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Disallow: /api/\n"
+        "Disallow: /health\n"
+        "\n"
+        f"Sitemap: {_site_origin(request)}/sitemap.xml\n"
+    )
+    return PlainTextResponse(body)
 
 
 @app.get("/sitemap.xml", include_in_schema=False)
-async def sitemap_xml() -> FileResponse:
-    return FileResponse(BASE_DIR / "static" / "sitemap.xml", media_type="application/xml")
+async def sitemap_xml(request: Request) -> Response:
+    """Single-page sitemap generated from the real origin, with a real lastmod date."""
+    try:
+        updated = dt.date.fromtimestamp((BASE_DIR / "templates" / "index.html").stat().st_mtime)
+    except OSError:
+        updated = dt.date.today()
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        "  <url>\n"
+        f"    <loc>{_site_origin(request)}/</loc>\n"
+        f"    <lastmod>{updated.isoformat()}</lastmod>\n"
+        "    <changefreq>weekly</changefreq>\n"
+        "    <priority>1.0</priority>\n"
+        "  </url>\n"
+        "</urlset>\n"
+    )
+    return Response(content=xml, media_type="application/xml")
+
+
+@app.get("/health", include_in_schema=False)
+async def health() -> JSONResponse:
+    """Lightweight uptime probe used by the hosting platform and uptime monitors."""
+    return JSONResponse({"status": "ok", "version": app.version})
 
 
 @app.get("/llms.txt", include_in_schema=False)

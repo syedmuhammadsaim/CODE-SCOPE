@@ -83,6 +83,8 @@
 | `/api/analyze` | `POST` | Safely extracts an uploaded `.zip` in an isolated temp folder (Zip-Slip & Zip-Bomb guarded) and returns full JSON metrics. |
 | `/api/analyze-github` | `POST` | Fetches any public GitHub repository tree via the GitHub API and downloads source files in parallel (tarball fallback), runs full analysis, and cleans up immediately. |
 | `/static/logo.svg` | `GET` | Serves the custom CODE-SCOPE vector brand mark and favicon. |
+| `/sitemap.xml`, `/robots.txt` | `GET` | SEO files generated from the live origin (absolute URLs, real `lastmod`). |
+| `/health` | `GET` | Lightweight uptime probe used by the hosting platform. |
 
 <br />
 
@@ -149,6 +151,45 @@ CODE-SCOPE/
 └── templates/
     └── index.html          # Single-page dashboard UI with Chart.js & PDF print layout
 ```
+
+<br />
+
+---
+
+<a id="deploy"></a>
+## 🌐 Free Deployment & SEO Setup
+
+This repo ships a `render.yaml` Docker blueprint, so a free host can run it with zero config.
+
+### 1. Deploy free (Render)
+1. Open [render.com](https://render.com) → **New → Blueprint** → connect `syedmuhammadsaim/CODE-SCOPE`.
+2. Render reads `render.yaml` (Docker, `plan: free`, health check `/health`) and deploys.
+   Free instances sleep after ~15 minutes idle, so the first visit can take ~50 s to wake.
+3. Your live URL will be `https://code-scope.onrender.com` (or whatever name you pick).
+
+### 2. Environment variables (Dashboard → Environment)
+
+| Key | Value | Why it matters |
+| :--- | :--- | :--- |
+| `SITE_URL` | `https://your-app.onrender.com` | Absolute URLs in canonical, `sitemap.xml`, `robots.txt` and Open Graph tags. If omitted, the request origin is used automatically. |
+| `GOOGLE_SITE_VERIFICATION` | Search Console verification code | Injects `<meta name="google-site-verification">` so the property verifies without editing code. |
+| `GROQ_API_KEY` | *(optional)* | Enables the AI review summary. |
+
+### 3. Get indexed by Google
+1. [Google Search Console](https://search.google.com/search-console) → **Add property** → **URL prefix** → paste the live URL → verify with the HTML tag code above.
+2. **Sitemaps** → submit `https://your-app.onrender.com/sitemap.xml`.
+3. **URL Inspection** → paste the homepage → **Request indexing** (usually live in 1–3 days).
+4. Wait until Search Console → Indexing reports the URL as **URL is on Google**.
+
+### 4. SEO already built into the app
+- Rich `<title>`, meta description, keywords, canonical URL and `robots` with `max-image-preview:large`
+- Open Graph + Twitter `summary_large_image` card with generated `static/og-image.jpg`
+- Schema.org `SoftwareApplication` and `WebSite` JSON-LD
+- Visible H1/H2 description and FAQ copy — Google needs crawlable text, not only a JS tool
+- Absolute `sitemap.xml` (with `lastmod`) and `robots.txt` generated from the live origin
+- `/llms.txt` for AI crawlers and `/health` for uptime monitors
+
+**Post-deploy checklist (free, high impact):** put the live URL in the GitHub repo's *Website* field and as the first README badge, add topics (`code-analysis`, `static-analysis`, `fastapi`, `developer-tools`, `loc-counter`), share it on Show HN / r/webdev / X, and link it from your portfolio — a new site ranks mostly on backlinks plus Search Console indexing.
 
 <br />
 

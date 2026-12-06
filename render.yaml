@@ -4,3 +4,9 @@ services:
     runtime: docker
     plan: free
     autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: SITE_URL
+        sync: false
+      - key: GOOGLE_SITE_VERIFICATION
+        sync: false
