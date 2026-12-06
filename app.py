@@ -123,6 +123,17 @@ async def llms_txt() -> FileResponse:
     return FileResponse(BASE_DIR / "static" / "llms.txt", media_type="text/plain")
 
 
+@app.get("/{filename}.html", include_in_schema=False)
+async def search_console_file(filename: str) -> FileResponse:
+    """Serve Google Search Console HTML verification files kept in static/."""
+    if not filename.startswith("google"):
+        raise HTTPException(status_code=404)
+    path = BASE_DIR / "static" / f"{filename}.html"
+    if not path.is_file():
+        raise HTTPException(status_code=404)
+    return FileResponse(path, media_type="text/html")
+
+
 def _safe_extract_tar(tar: tarfile.TarFile, dest: Path) -> None:
     """Extract a repository tarball, blocking path traversal on every Python version."""
     try:
