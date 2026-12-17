@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CODE-SCOPE — All-in-One ZIP &amp; GitHub Project Intelligence Analyzer</title>
+  <title>CODE-SCOPE — All-in-One Project Intelligence</title>
   <meta name="description" content="CODE-SCOPE is a free All-in-One Project Intelligence tool. Upload any .zip archive or paste any GitHub URL to inspect folders, files, lines of code (LOC), frameworks, dependencies, APIs, security secrets, and AI-vs-human code likelihood." />
+  <meta name="application-name" content="CODE-SCOPE" />
+  <meta name="apple-mobile-web-app-title" content="CODE-SCOPE" />
   <meta name="keywords" content="code-scope, zip project analyzer, github repo analyzer, lines of code counter, ai code detector, tech stack detector, static code analysis, security secret scanner, syed muhammad saim" />
   <meta name="author" content="Syed Muhammad Saim" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
@@ -63,15 +65,21 @@
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": "{{ base_url }}/#website",
     "name": "CODE-SCOPE",
-    "alternateName": "CodeScope Project Analyzer",
+    "alternateName": ["Code Scope", "CodeScope", "code-scope-production.up.railway.app"],
     "url": "{{ base_url }}/",
     "inLanguage": "en",
     "description": "Free online analyzer for .zip project archives and public GitHub repositories: file and LOC counts, tech stack, dependencies, exposed secrets, quality score and AI-vs-human code estimation.",
     "publisher": {
-      "@type": "Person",
-      "name": "Syed Muhammad Saim",
-      "url": "https://github.com/syedmuhammadsaim"
+      "@type": "Organization",
+      "@id": "{{ base_url }}/#organization",
+      "name": "CODE-SCOPE",
+      "url": "{{ base_url }}/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "{{ base_url }}/static/icon-512.png"
+      }
     }
   }
   </script>
