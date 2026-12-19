@@ -76,6 +76,8 @@
 
 ---
 
+<br />
+
 <a id="features"></a>
 ## ✨ All-in-One Intelligence Capabilities
 
@@ -93,6 +95,8 @@
 
 ---
 
+<br />
+
 <a id="architecture"></a>
 ## 🏗️ System Architecture & API Endpoints
 
@@ -109,6 +113,8 @@
 
 ---
 
+<br />
+
 <a id="ai-detection"></a>
 ## 🧠 How AI vs. Human Authorship Estimation Works
 
@@ -124,6 +130,8 @@ CODE-SCOPE computes four transparent structural signals across all eligible sour
 <br />
 
 ---
+
+<br />
 
 <a id="quick-start"></a>
 ## 🚀 Quick Start & Installation
@@ -155,6 +163,8 @@ Open **`http://127.0.0.1:8050`** in your browser!
 
 ---
 
+<br />
+
 <a id="structure"></a>
 ## 📂 Complete Project Structure
 
@@ -174,6 +184,8 @@ CODE-SCOPE/
 <br />
 
 ---
+
+<br />
 
 <a id="deploy"></a>
 ## 🌐 Free Deployment & SEO Setup
@@ -223,6 +235,8 @@ Railway's 30-day trial gives $5 of credit with no card, then the Free plan gives
 <br />
 
 ---
+
+<br />
 
 <a id="author"></a>
 ## 👨‍💻 Author
