@@ -81,6 +81,9 @@
 <a id="features"></a>
 ## ✨ All-in-One Intelligence Capabilities
 
+<br />
+
+
 | Module | What CODE-SCOPE Analyzes & Reports |
 | :--- | :--- |
 | **📦 Dual Input Modes** | Upload any **`.zip` archive** (drag-and-drop, up to 150 MB) or paste any **public GitHub URL** (`https://github.com/user/repo` or `github.com/user/repo`). |
@@ -100,6 +103,9 @@
 <a id="architecture"></a>
 ## 🏗️ System Architecture & API Endpoints
 
+<br />
+
+
 | Endpoint / File | Method | Responsibility |
 | :--- | :---: | :--- |
 | `/` | `GET` | Serves the responsive Warm Alabaster & Charcoal Ink dashboard ([index.html](templates/index.html)). |
@@ -117,6 +123,9 @@
 
 <a id="ai-detection"></a>
 ## 🧠 How AI vs. Human Authorship Estimation Works
+
+<br />
+
 
 CODE-SCOPE computes four transparent structural signals across all eligible source code files (`analyzer.py`):
 
@@ -138,13 +147,22 @@ CODE-SCOPE computes four transparent structural signals across all eligible sour
 
 <br />
 
+
+<br />
+
 ### 📋 Prerequisites
+
+<br />
+
 * **Python 3.10+**
 * **Internet access** (required for scanning remote GitHub URLs)
 
 <br />
 
 ### 1. Clone the Repository
+
+<br />
+
 ```bash
 git clone https://github.com/syedmuhammadsaim/CODE-SCOPE.git
 cd CODE-SCOPE
@@ -153,6 +171,9 @@ cd CODE-SCOPE
 <br />
 
 ### 2. Install Dependencies
+
+<br />
+
 ```bash
 python -m pip install -r requirements.txt
 ```
@@ -160,6 +181,9 @@ python -m pip install -r requirements.txt
 <br />
 
 ### 3. Run the Web Application
+
+<br />
+
 ```bash
 python -m uvicorn app:app --host 127.0.0.1 --port 8050
 ```
@@ -175,6 +199,9 @@ Open **`http://127.0.0.1:8050`** in your browser!
 
 <a id="structure"></a>
 ## 📂 Complete Project Structure
+
+<br />
+
 
 ```text
 CODE-SCOPE/
@@ -198,11 +225,17 @@ CODE-SCOPE/
 <a id="deploy"></a>
 ## 🌐 Free Deployment & SEO Setup
 
+<br />
+
+
 This repo ships a `render.yaml` Docker blueprint, so a free host can run it with zero config.
 
 <br />
 
 ### 1. Deploy free (Render)
+
+<br />
+
 1. Open [render.com](https://render.com) → **New → Blueprint** → connect `syedmuhammadsaim/CODE-SCOPE`.
 2. Render reads `render.yaml` (Docker, `plan: free`, health check `/health`) and deploys.
    Free instances sleep after ~15 minutes idle, so the first visit can take ~50 s to wake.
@@ -211,6 +244,9 @@ This repo ships a `render.yaml` Docker blueprint, so a free host can run it with
 <br />
 
 ### 1b. Deploy free without a card (Railway)
+
+<br />
+
 Render asks for card verification for new accounts; Railway does not.
 
 1. Open [railway.com](https://railway.com) → **Login with GitHub** → authorize.
@@ -225,6 +261,9 @@ Railway's 30-day trial gives $5 of credit with no card, then the Free plan gives
 
 ### 2. Environment variables (Dashboard → Environment)
 
+<br />
+
+
 | Key | Value | Why it matters |
 | :--- | :--- | :--- |
 | `SITE_URL` | `https://your-app.onrender.com` | Absolute URLs in canonical, `sitemap.xml`, `robots.txt` and Open Graph tags. If omitted, the request origin is used automatically. |
@@ -234,6 +273,9 @@ Railway's 30-day trial gives $5 of credit with no card, then the Free plan gives
 <br />
 
 ### 3. Get indexed by Google
+
+<br />
+
 1. [Google Search Console](https://search.google.com/search-console) → **Add property** → **URL prefix** → paste the live URL → verify with the HTML tag code above.
 2. **Sitemaps** → submit `https://your-app.onrender.com/sitemap.xml`.
 3. **URL Inspection** → paste the homepage → **Request indexing** (usually live in 1–3 days).
@@ -242,6 +284,9 @@ Railway's 30-day trial gives $5 of credit with no card, then the Free plan gives
 <br />
 
 ### 4. SEO already built into the app
+
+<br />
+
 - Rich `<title>`, meta description, keywords, canonical URL and `robots` with `max-image-preview:large`
 - Open Graph + Twitter `summary_large_image` card with generated `static/og-image.jpg`
 - Schema.org `SoftwareApplication` and `WebSite` JSON-LD
@@ -258,6 +303,9 @@ Railway's 30-day trial gives $5 of credit with no card, then the Free plan gives
 
 <a id="author"></a>
 ## 👨‍💻 Author
+
+<br />
+
 
 <br />
 
