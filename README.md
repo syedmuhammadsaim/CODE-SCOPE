@@ -136,9 +136,13 @@ CODE-SCOPE computes four transparent structural signals across all eligible sour
 <a id="quick-start"></a>
 ## 🚀 Quick Start & Installation
 
+<br />
+
 ### 📋 Prerequisites
 * **Python 3.10+**
 * **Internet access** (required for scanning remote GitHub URLs)
+
+<br />
 
 ### 1. Clone the Repository
 ```bash
@@ -146,10 +150,14 @@ git clone https://github.com/syedmuhammadsaim/CODE-SCOPE.git
 cd CODE-SCOPE
 ```
 
+<br />
+
 ### 2. Install Dependencies
 ```bash
 python -m pip install -r requirements.txt
 ```
+
+<br />
 
 ### 3. Run the Web Application
 ```bash
@@ -192,11 +200,15 @@ CODE-SCOPE/
 
 This repo ships a `render.yaml` Docker blueprint, so a free host can run it with zero config.
 
+<br />
+
 ### 1. Deploy free (Render)
 1. Open [render.com](https://render.com) → **New → Blueprint** → connect `syedmuhammadsaim/CODE-SCOPE`.
 2. Render reads `render.yaml` (Docker, `plan: free`, health check `/health`) and deploys.
    Free instances sleep after ~15 minutes idle, so the first visit can take ~50 s to wake.
 3. Your live URL will be `https://code-scope.onrender.com` (or whatever name you pick).
+
+<br />
 
 ### 1b. Deploy free without a card (Railway)
 Render asks for card verification for new accounts; Railway does not.
@@ -209,6 +221,8 @@ Render asks for card verification for new accounts; Railway does not.
 
 Railway's 30-day trial gives $5 of credit with no card, then the Free plan gives $1/month of usage and services sleep after 5–10 idle minutes (they wake on the next request).
 
+<br />
+
 ### 2. Environment variables (Dashboard → Environment)
 
 | Key | Value | Why it matters |
@@ -217,11 +231,15 @@ Railway's 30-day trial gives $5 of credit with no card, then the Free plan gives
 | `GOOGLE_SITE_VERIFICATION` | Search Console verification code | Injects `<meta name="google-site-verification">` so the property verifies without editing code. |
 | `GROQ_API_KEY` | *(optional)* | Enables the AI review summary. |
 
+<br />
+
 ### 3. Get indexed by Google
 1. [Google Search Console](https://search.google.com/search-console) → **Add property** → **URL prefix** → paste the live URL → verify with the HTML tag code above.
 2. **Sitemaps** → submit `https://your-app.onrender.com/sitemap.xml`.
 3. **URL Inspection** → paste the homepage → **Request indexing** (usually live in 1–3 days).
 4. Wait until Search Console → Indexing reports the URL as **URL is on Google**.
+
+<br />
 
 ### 4. SEO already built into the app
 - Rich `<title>`, meta description, keywords, canonical URL and `robots` with `max-image-preview:large`
