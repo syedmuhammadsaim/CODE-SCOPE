@@ -207,7 +207,7 @@ Open **`http://127.0.0.1:8050`** in your browser!
 CODE-SCOPE/
 ├── app.py                  # FastAPI backend server (/ , /api/analyze , /api/analyze-github)
 ├── analyzer.py             # Core static analysis, ZIP guard, LOC, dependency & AI heuristic engine
-├── requirements.txt        # Python dependencies (FastAPI, Uvicorn, Jinja2, python-multipart)
+├── requirements.txt        # Python dependencies (FastAPI, Uvicorn, Jinja2, python-multipart, requests)
 ├── start.bat               # One-click Windows launcher
 ├── .gitignore              # Git ignore rules
 ├── static/
